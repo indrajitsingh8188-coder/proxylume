@@ -1,0 +1,27 @@
+# Render blueprint for ProxyLume (site + Python backend in one service).
+# In the Render dashboard: New -> Blueprint, point it at this repo/folder.
+# Then fill every sync:false variable below in the service settings.
+services:
+  - type: web
+    name: proxylume
+    runtime: python
+    buildCommand: python -m py_compile server/server.py
+    startCommand: python server/server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PU_API_TOKEN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: BTC_WALLET_ADDRESS
+        sync: false
+      - key: USDT_TRC20_WALLET_ADDRESS
+        sync: false
+      - key: ETH_WALLET_ADDRESS
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: TRONGRID_API_KEY
+        sync: false

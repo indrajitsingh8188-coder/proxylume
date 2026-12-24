@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /server/
+Disallow: /api/
+
+Sitemap: https://proxylume.com/sitemap.xml

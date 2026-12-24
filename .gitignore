@@ -1,0 +1,12 @@
+# Secrets and runtime data, never commit these
+server/.env
+server/orders.json
+server/contacts.json
+server/users.json
+server/sessions.json
+server/*.tmp
+
+# Python cache
+**/__pycache__/
+
+.DS_Store

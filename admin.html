@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard | ProxyLume</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesk:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="topbar">Owner dashboard. Private page, do not share this link with purchase keys on it.</div>
+
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo"><img src="assets/logo.svg" alt="ProxyLume logo" />Proxy<span class="logo-accent">Lume</span></a>
+      <div class="nav-cta">
+        <a href="products.html" class="btn btn-ghost btn-sm">Catalog</a>
+        <a href="index.html" class="btn btn-primary btn-sm">Site home</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 44px 0 80px;">
+
+    <!-- Password gate -->
+    <section id="admin-gate" style="max-width: 520px; margin: 30px auto;">
+      <div class="card" style="padding: 36px; box-shadow: 6px 6px 0 var(--ink);">
+        <span class="section-tag">Owner only</span>
+        <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">Reseller dashboard</h1>
+        <p style="color: var(--muted); margin-bottom: 22px;">Partner balance, API purchases with activation keys, purse operations and 30 day analytics. The password is the `ADMIN_PASSWORD` value from `server/.env`.</p>
+        <form class="contact-form" id="admin-form">
+          <div class="form-group">
+            <label for="admin-password">Admin password</label>
+            <input type="password" id="admin-password" autocomplete="current-password" placeholder="Your admin password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Unlock dashboard</button>
+        </form>
+        <div class="crypto-msg" id="admin-msg"></div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="admin-dashboard" hidden>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom: 26px;">
+        <div>
+          <h1 style="font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">Reseller overview</h1>
+          <p style="color: var(--muted);">Live from the partner API. Analytics window: last 30 days.</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="admin-refresh">Refresh data</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="admin-logout">Lock</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom: 44px;">
+        <div class="stat-item">
+          <div class="stat-num" id="stat-balance">-</div>
+          <div class="stat-lbl">Partner balance</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-purchases">-</div>
+          <div class="stat-lbl">Purchases, last 30 days</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-spent">-</div>
+          <div class="stat-lbl">Spent, last 30 days</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-transfers" style="font-size: clamp(1.2rem, 2.5vw, 1.7rem);">-</div>
+          <div class="stat-lbl">Transfers in / out, 30 days</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
+        <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">System status</h2>
+        <div class="order-invoice-line"><span class="k">Server</span><span class="v" id="sys-server">-</span></div>
+        <div class="order-invoice-line"><span class="k">API token</span><span class="v" id="sys-token">-</span></div>
+        <div class="order-invoice-line"><span class="k">Crypto wallets</span><span class="v" id="sys-wallets">-</span></div>
+        <div class="order-invoice-line"><span class="k">Telegram notifications</span><span class="v" id="sys-telegram">-</span></div>
+        <div class="order-invoice-line"><span class="k">Pending payments</span><span class="v" id="sys-pending">-</span></div>
+        <div class="order-invoice-line"><span class="k">Paid, awaiting delivery</span><span class="v" id="sys-paid">-</span></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/products.html">Copy catalog link</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/login.html">Copy login link</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/status.html">Copy status page link</button>
+        </div>
+      </div>
+      <div class="crypto-msg err" id="low-balance-warning" style="margin-bottom: 26px;"></div>
+
+      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Recent API purchases</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">Activation keys are shown here. Keep this page private.</p>
+      <div class="table-wrap" style="margin-bottom: 44px;">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Product</th><th>Key / proxy</th><th>Ends</th><th>Operation</th></tr>
+          </thead>
+          <tbody id="purchases-body"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Partner purse operations</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">Purchases, transfers in and transfers out from the partner wallet.</p>
+      <div class="table-wrap" style="margin-bottom: 44px;">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Kind</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+          </thead>
+          <tbody id="operations-body"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Customers</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">Accounts created on the site. Removing a customer ends their login sessions, their orders stay for records.</p>
+      <div class="table-wrap" style="margin-bottom: 44px;">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Joined</th><th>Orders</th><th>Action</th></tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Crypto orders</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">Orders from the site checkout. Status "paid" means the money arrived and you still need to deliver. "fulfilled" means the keys were delivered automatically.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <select id="orders-filter-status" aria-label="Filter orders by status" style="padding:10px 12px; border:2px solid var(--ink); border-radius:10px; font-weight:700;">
+          <option value="all">All statuses</option>
+          <option value="pending_payment">Pending payment</option>
+          <option value="paid">Paid, needs delivery</option>
+          <option value="fulfilled">Fulfilled</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <input type="text" id="orders-search" placeholder="Search order ID, product or customer" style="flex:1; min-width:220px; padding:10px 12px; border:2px solid var(--ink); border-radius:10px;" />
+        <button type="button" class="btn btn-ghost btn-sm" id="orders-export">Export CSV</button>
+      </div>
+      <div class="table-wrap" style="margin-bottom: 44px;">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Order</th><th>What</th><th>Customer</th><th>Amount</th><th>Status</th><th>Delivery</th></tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Contact messages</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">Messages from the contact form on the site.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Name</th><th>Email</th><th>Interest</th><th>Message</th></tr>
+          </thead>
+          <tbody id="contacts-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.env
+orders.json
+contacts.json
+users.json
+sessions.json
+orders.tmp
+__pycache__/

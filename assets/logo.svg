@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ProxyLume logo">
+  <rect x="4" y="4" width="112" height="112" rx="27" fill="#182A46"/>
+  <!-- ears -->
+  <polygon points="30,62 25,24 58,43" fill="#FF8A4A"/>
+  <polygon points="90,62 95,24 62,43" fill="#F97316"/>
+  <polygon points="36,54 33,35 52,47" fill="#FFE3C2"/>
+  <polygon points="84,54 87,35 68,47" fill="#FFE3C2"/>
+  <!-- cheek tufts -->
+  <polygon points="29,57 17,68 34,73" fill="#FF8A4A"/>
+  <polygon points="91,57 103,68 86,73" fill="#F97316"/>
+  <!-- head facets -->
+  <polygon points="28,58 60,40 60,102 32,82" fill="#FF8A4A"/>
+  <polygon points="92,58 60,40 60,102 88,82" fill="#F97316"/>
+  <!-- forehead highlight -->
+  <polygon points="53,42 67,42 63,59 57,59" fill="#FFB37E" opacity="0.85"/>
+  <!-- muzzle -->
+  <polygon points="40,70 80,70 60,100" fill="#FFF0D9"/>
+  <!-- happy closed eyes -->
+  <path d="M40 62 Q48 54 56 62" fill="none" stroke="#182A46" stroke-width="6" stroke-linecap="round"/>
+  <path d="M64 62 Q72 54 80 62" fill="none" stroke="#182A46" stroke-width="6" stroke-linecap="round"/>
+  <!-- nose -->
+  <path d="M53 74 L67 74 L60 83 Z" fill="#182A46" stroke="#182A46" stroke-width="3" stroke-linejoin="round"/>
+  <!-- mouth -->
+  <path d="M60 83 L60 89 M60 89 Q54 95 48 90 M60 89 Q66 95 72 90" fill="none" stroke="#182A46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
