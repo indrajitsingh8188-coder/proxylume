@@ -25,10 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function postJson(path, payload) {
-    const resp = await fetch(path, {
+    const resp = await fetch(`${window.PP_API_BASE || ""}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
+      credentials: "include",
       body: JSON.stringify(payload),
     });
     const data = await resp.json().catch(() => ({}));

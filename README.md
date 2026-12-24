@@ -38,8 +38,12 @@ There is no pricing page and no wallet system. Orders are per order, paid in cry
 
 ## Deploy
 
-- Fastest free option: drag the `proxy-site` folder onto https://app.netlify.com/drop
-- Custom domain: `proxylume.com` was available when checked, roughly $10 per year on Namecheap or GoDaddy.
+Split deployment (recommended):
+
+1. **Backend on Render:** connect this GitHub repo, Render reads `render.yaml`. Set every `sync: false` variable: `PU_API_TOKEN`, `ADMIN_PASSWORD`, wallet addresses, Telegram bot values, and `ALLOWED_ORIGINS` with your future Vercel domain (for example `https://proxylume.vercel.app,https://proxylume.com`).
+2. **Frontend on Vercel:** import the same repo (root directory is the repo root, framework preset Other). `vercel.json` and `.vercelignore` are already set up, and the `server/` folder is excluded from the frontend upload.
+3. **Connect them:** put the Render backend URL in `js/api-config.js` (`window.PP_API_BASE = "https://your-service.onrender.com";`), commit and push. Vercel redeploys automatically.
+4. Custom domain: point `proxylume.com` at Vercel, and add `https://proxylume.com` to `ALLOWED_ORIGINS` on the backend.
 
 ## Live catalog sync via API (server folder)
 

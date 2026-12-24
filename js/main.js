@@ -181,7 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       try {
-        const resp = await fetch("/api/contact", {
+        const resp = await fetch(`${window.PP_API_BASE || ""}/api/contact`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- Auth nav state ---------- */
-  fetch("/api/auth/me", { headers: { Accept: "application/json" } })
+  fetch(`${window.PP_API_BASE || ""}/api/auth/me`, { headers: { Accept: "application/json" }, credentials: "include" })
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
       document.body.classList.toggle("logged-in", !!(data && data.user));
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", async (e) => {
       e.preventDefault();
       try {
-        await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+        await fetch(`${window.PP_API_BASE || ""}/api/auth/logout`, { method: "POST", credentials: "include" });
       } catch (err) {
         // Still clear the UI state below.
       }

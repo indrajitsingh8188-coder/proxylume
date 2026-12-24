@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
     linesEl.innerHTML = "";
 
     try {
-      const resp = await fetch(`/api/crypto/status/${encodeURIComponent(orderId)}`);
+      const resp = await fetch(`${window.PP_API_BASE || ""}/api/crypto/status/${encodeURIComponent(orderId)}`);
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
         setMessage(data.error || "Order not found. Check the ID and try again.", "err");

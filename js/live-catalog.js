@@ -14,7 +14,7 @@
    const LIVE_API_BASE = "https://your-backend.example.com";
    ============================================================ */
 
-const LIVE_API_BASE = "";
+const LIVE_API_BASE = window.PP_API_BASE || "";
 const PRICE_MARKUP = 1.15; // our selling price = cost x 1.15, keep in sync with ORDER_MARKUP in order.js
 
 function normalizeName(value) {

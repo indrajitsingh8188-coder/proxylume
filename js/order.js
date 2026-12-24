@@ -12,7 +12,7 @@
    (needs a funded partner balance).
    ============================================================ */
 
-const ORDER_API_BASE = ""; // same origin when served by server/server.py
+const ORDER_API_BASE = window.PP_API_BASE || ""; // set in js/api-config.js
 const ORDER_MARKUP = 1.15; // keep in sync with PRICE_MARKUP in live-catalog.js
 
 // Cheapest in-stock subcategory ids from the live API (synced 22 Dec 2026).
@@ -169,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let meCache = null;
   function loadMe() {
     if (!meCache) {
-      meCache = fetch("/api/auth/me", { headers: { Accept: "application/json" } })
+      meCache = fetch(`${window.PP_API_BASE || ""}/api/auth/me`, { headers: { Accept: "application/json" }, credentials: "include" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
     }
@@ -467,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const resp = await fetch(`${ORDER_API_BASE}/api/crypto/invoice`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -511,6 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const resp = await fetch(`${ORDER_API_BASE}/api/crypto/verify`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId: currentOrderId, txHash: txid }),
       });

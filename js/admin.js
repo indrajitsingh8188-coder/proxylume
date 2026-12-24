@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let orderSearch = "";
 
   const STORAGE_KEY = "proxylum_admin_pw";
+  const API_BASE = window.PP_API_BASE || "";
 
   function setGateMessage(text, kind) {
     msgEl.textContent = text;
@@ -68,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchJson(path) {
     const password = sessionStorage.getItem(STORAGE_KEY) || "";
-    const resp = await fetch(path, {
+    const resp = await fetch(`${API_BASE}${path}`, {
       headers: { "X-Admin-Password": password, Accept: "application/json" },
     });
     const data = await resp.json().catch(() => ({}));
@@ -172,7 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
           btn.disabled = true;
           btn.textContent = "Saving…";
           try {
-            const resp = await fetch(`/api/orders/${encodeURIComponent(order.id)}/fulfill`, {
+            const resp = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(order.id)}/fulfill`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -200,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
           cancelBtn.disabled = true;
           cancelBtn.textContent = "Cancelling…";
           try {
-            const resp = await fetch(`/api/orders/${encodeURIComponent(order.id)}/cancel`, {
+            const resp = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(order.id)}/cancel`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -249,7 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.disabled = true;
         btn.textContent = "Removing…";
         try {
-          const resp = await fetch("/api/admin/users/delete", {
+          const resp = await fetch(`${API_BASE}/api/admin/users/delete`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

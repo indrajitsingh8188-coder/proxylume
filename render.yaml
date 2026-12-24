@@ -25,3 +25,5 @@ services:
         sync: false
       - key: TRONGRID_API_KEY
         sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

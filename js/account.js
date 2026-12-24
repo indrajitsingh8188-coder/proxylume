@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let me = null;
   try {
-    const resp = await fetch("/api/auth/me", { headers: { Accept: "application/json" } });
+    const resp = await fetch(`${window.PP_API_BASE || ""}/api/auth/me`, { headers: { Accept: "application/json" }, credentials: "include" });
     if (!resp.ok) throw new Error("not logged in");
     const data = await resp.json();
     me = data.user;
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   try {
-    const resp = await fetch("/api/my-orders", { headers: { Accept: "application/json" } });
+    const resp = await fetch(`${window.PP_API_BASE || ""}/api/my-orders`, { headers: { Accept: "application/json" }, credentials: "include" });
     if (!resp.ok) throw new Error("Could not load your orders.");
     const data = await resp.json();
     const items = data.items || [];

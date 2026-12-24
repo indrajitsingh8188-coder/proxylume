@@ -60,6 +60,12 @@ TOKEN = os.environ.get("PU_API_TOKEN", "").strip()
 # Password for the owner dashboard and for purchase/balance endpoints.
 # Set it in server/.env. While empty, admin endpoints stay disabled.
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
+# Frontend origins allowed to call this API with credentials (comma separated,
+# for example https://proxylume.vercel.app,https://proxylume.com).
+# Same-origin requests always work, including localhost development.
+ALLOWED_ORIGINS = {
+    o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()
+}
 API_BASE = os.environ.get("PU_API_BASE", "https://api.proxyuniverse.org").rstrip("/")
 CATEGORIES_PATH = os.environ.get("PU_CATALOG_PATH", "/v1/categories")
 BALANCE_PATH = os.environ.get("PU_BALANCE_PATH", "/v1/balance")
@@ -505,6 +511,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.security_headers()
+        cors = self.cors_origin()
+        if cors:
+            self.send_header("Access-Control-Allow-Origin", cors)
+            self.send_header("Access-Control-Allow-Credentials", "true")
+            self.send_header("Vary", "Origin")
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.send_header("Content-Length", str(len(body)))
@@ -517,13 +528,33 @@ class Handler(BaseHTTPRequestHandler):
         host = self.headers.get("Host") or ""
         return "localhost" not in host and "127.0.0.1" not in host
 
+    def cors_origin(self):
+        origin = self.headers.get("Origin") or ""
+        if not origin:
+            return ""
+        if origin in ALLOWED_ORIGINS:
+            return origin
+        if urlparse(origin).netloc == (self.headers.get("Host") or ""):
+            return origin
+        return ""
+
+    def is_cross_site(self):
+        origin = self.headers.get("Origin") or ""
+        return bool(origin) and urlparse(origin).netloc != (self.headers.get("Host") or "")
+
     def session_cookie(self, token):
+        if self.is_cross_site():
+            # Split deployment (frontend on Vercel, backend elsewhere):
+            # the browser only sends the cookie cross-site with None+Secure.
+            return f"session={token}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age={SESSION_TTL_SECONDS}"
         parts = [f"session={token}", "Path=/", "HttpOnly", "SameSite=Lax", f"Max-Age={SESSION_TTL_SECONDS}"]
         if self.cookie_secure():
             parts.append("Secure")
         return "; ".join(parts)
 
     def clear_session_cookie(self):
+        if self.is_cross_site():
+            return "session=; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
         value = "session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
         if self.cookie_secure():
             value += "; Secure"
@@ -576,6 +607,8 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin") or ""
         if not origin:
             return True
+        if origin in ALLOWED_ORIGINS:
+            return True
         return urlparse(origin).netloc == (self.headers.get("Host") or "")
 
     def admin_required(self):
@@ -598,6 +631,20 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     # ---------- routes ----------
+    def do_OPTIONS(self):
+        cors = self.cors_origin()
+        if not cors:
+            return self.send_json(403, {"error": "Origin not allowed"})
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", cors)
+        self.send_header("Access-Control-Allow-Credentials", "true")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Admin-Password")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.send_header("Vary", "Origin")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self):
         path = urlparse(self.path).path
 
