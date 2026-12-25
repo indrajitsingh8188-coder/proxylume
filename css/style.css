@@ -1546,3 +1546,59 @@ body.logged-in #nav-login, body.logged-in #nav-signup { display: none !important
   body.logged-in .m-login, body.logged-in .m-signup { display: none !important; }
   body:not(.logged-in) .m-account, body:not(.logged-in) .m-logout { display: none !important; }
 }
+
+/* Checkout steps, catalog tools, favourites */
+.checkout-steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.checkout-steps span {
+  border: 2px solid var(--ink);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.checkout-steps span.active { background: var(--coral); color: #fff; }
+
+.catalog-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 38px;
+}
+
+.catalog-tools select {
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+  background: var(--white);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  min-height: 44px;
+}
+
+.fav-btn {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fav-btn.is-fav { background: #FFE0D1; color: var(--coral-dark); }

@@ -66,6 +66,15 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 ALLOWED_ORIGINS = {
     o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()
 }
+# Selling price = wholesale cost x markup. Must match PP_MARKUP in
+# js/api-config.js, js/order.js and js/live-catalog.js.
+PRICE_MARKUP = float(os.environ.get("PRICE_MARKUP") or 1.15)
+ANNOUNCEMENT_PATH = Path(__file__).resolve().parent / "announcement.json"
+AUDIT_PATH = Path(__file__).resolve().parent / "audit.json"
+DEFAULT_ANNOUNCEMENT = {
+    "text": "Prices re-checked today · 9Proxy GB now $1.32/GB on ProxyLume · Pay with BTC, USDT or ETH",
+    "enabled": True,
+}
 API_BASE = os.environ.get("PU_API_BASE", "https://api.proxyuniverse.org").rstrip("/")
 CATEGORIES_PATH = os.environ.get("PU_CATALOG_PATH", "/v1/categories")
 BALANCE_PATH = os.environ.get("PU_BALANCE_PATH", "/v1/balance")
@@ -323,6 +332,47 @@ def notify_owner(text):
             pass  # notification must never break an order
 
     threading.Thread(target=worker, daemon=True).start()
+
+
+def load_json_list(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def save_json_list(path, items):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(items, indent=1), encoding="utf-8")
+    tmp.replace(path)
+
+
+def audit_log(action, detail=""):
+    try:
+        logs = load_json_list(AUDIT_PATH)
+        logs.append({
+            "at": datetime.now(timezone.utc).isoformat(),
+            "action": str(action)[:60],
+            "detail": str(detail)[:300],
+        })
+        save_json_list(AUDIT_PATH, logs[-200:])
+    except Exception:
+        pass  # audit failures must never break the request
+
+
+def load_announcement():
+    try:
+        data = json.loads(ANNOUNCEMENT_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "text" in data:
+            return {
+                "text": str(data.get("text") or "")[:300],
+                "enabled": bool(data.get("enabled", True)),
+                "updatedAt": data.get("updatedAt"),
+            }
+    except (OSError, ValueError):
+        pass
+    return dict(DEFAULT_ANNOUNCEMENT)
 
 
 def load_orders():
@@ -657,6 +707,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/my-orders":
             return self.my_orders()
 
+        if path == "/api/announcement":
+            return self.announcement_public()
+
+        if path == "/api/my-contacts":
+            return self.my_contacts()
+
+        if path == "/api/admin/audit":
+            return self.admin_audit()
+
         if path.startswith("/api/crypto/status/"):
             return self.crypto_status(path.rsplit("/", 1)[-1])
 
@@ -803,6 +862,7 @@ class Handler(BaseHTTPRequestHandler):
             }
             save_users(users)
 
+        audit_log("auth.signup", email)
         token = self.create_session(user_id)
         return self.send_json(200, {"ok": True, "user": {"name": name, "email": email}}, cookie=self.session_cookie(token))
 
@@ -828,6 +888,7 @@ class Handler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(candidate, user["passwordHash"]):
             return self.send_json(401, {"error": "Email or password is incorrect"})
 
+        audit_log("auth.login", email)
         token = self.create_session(user["id"])
         return self.send_json(200, {"ok": True, "user": {"name": user["name"], "email": user["email"]}}, cookie=self.session_cookie(token))
 
@@ -877,6 +938,7 @@ class Handler(BaseHTTPRequestHandler):
             "ordersPending": pending,
             "ordersPaidAwaitingDelivery": paid,
             "customers": len(load_users()),
+            "markup": PRICE_MARKUP,
         })
 
     def admin_users(self):
@@ -907,6 +969,59 @@ class Handler(BaseHTTPRequestHandler):
         items = sorted(load_contacts(), key=lambda c: c.get("receivedAt") or "", reverse=True)
         return self.send_json(200, {"items": items[:100], "count": len(items)})
 
+    def order_cancel(self, order_id):
+        if not self.admin_required():
+            return
+        if not self.same_origin_ok():
+            return self.send_json(403, {"error": "Cross-origin requests are not allowed"})
+        with _orders_lock:
+            orders = load_orders()
+            order = orders.get(order_id)
+            if not order:
+                return self.send_json(404, {"error": "Order not found"})
+            if order["status"] != "pending_payment":
+                return self.send_json(409, {"error": "Only unpaid orders can be cancelled"})
+            order["status"] = "cancelled"
+            order["cancelledAt"] = datetime.now(timezone.utc).isoformat()
+            orders[order_id] = order
+            save_orders(orders)
+        audit_log("order.cancel", order_id)
+        return self.send_json(200, {"ok": True, "orderId": order_id, "status": "cancelled"})
+
+    def announcement_public(self):
+        data = load_announcement()
+        return self.send_json(200, {"text": data["text"], "enabled": data["enabled"]})
+
+    def admin_announcement_save(self):
+        if not self.admin_required():
+            return
+        if not self.same_origin_ok():
+            return self.send_json(403, {"error": "Cross-origin requests are not allowed"})
+        try:
+            payload = self.read_json_body()
+        except (ValueError, UnicodeDecodeError):
+            return self.send_json(400, {"error": "Invalid JSON body"})
+        text = str(payload.get("text") or "").strip()[:300]
+        enabled = payload.get("enabled", True)
+        if not isinstance(enabled, bool):
+            enabled = bool(enabled)
+        data = {
+            "text": text,
+            "enabled": enabled,
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        tmp = ANNOUNCEMENT_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        tmp.replace(ANNOUNCEMENT_PATH)
+        audit_log("announcement.update", text[:120])
+        return self.send_json(200, {"ok": True, "announcement": data})
+
+    def admin_audit(self):
+        if not self.admin_required():
+            return
+        items = list(reversed(load_json_list(AUDIT_PATH)))[:50]
+        return self.send_json(200, {"items": items, "count": len(items)})
+
     def admin_delete_user(self):
         if not self.admin_required():
             return
@@ -928,25 +1043,87 @@ class Handler(BaseHTTPRequestHandler):
             sessions = load_sessions()
             sessions = {k: v for k, v in sessions.items() if v.get("userId") != user.get("id")}
             save_sessions(sessions)
+        audit_log("user.delete", email)
         return self.send_json(200, {"ok": True})
 
-    def order_cancel(self, order_id):
+    def order_refund(self, order_id):
         if not self.admin_required():
             return
         if not self.same_origin_ok():
             return self.send_json(403, {"error": "Cross-origin requests are not allowed"})
+        try:
+            payload = self.read_json_body()
+        except (ValueError, UnicodeDecodeError):
+            payload = {}
         with _orders_lock:
             orders = load_orders()
             order = orders.get(order_id)
             if not order:
                 return self.send_json(404, {"error": "Order not found"})
-            if order["status"] != "pending_payment":
-                return self.send_json(409, {"error": "Only unpaid orders can be cancelled"})
-            order["status"] = "cancelled"
-            order["cancelledAt"] = datetime.now(timezone.utc).isoformat()
+            if order["status"] not in ("paid", "fulfilled"):
+                return self.send_json(409, {"error": "Only paid or fulfilled orders can be marked refunded"})
+            order["status"] = "refunded"
+            order["refundedAt"] = datetime.now(timezone.utc).isoformat()
+            note = str(payload.get("note") or "").strip()[:200]
+            if note:
+                order["refundNote"] = note
             orders[order_id] = order
             save_orders(orders)
-        return self.send_json(200, {"ok": True, "orderId": order_id, "status": "cancelled"})
+        audit_log("order.refund", order_id)
+        return self.send_json(200, {"ok": True, "orderId": order_id, "status": "refunded"})
+
+    def my_contacts(self):
+        user = self.get_session_user()
+        if not user:
+            return self.send_json(401, {"error": "Not logged in"})
+        items = [
+            c for c in load_contacts()
+            if (c.get("email") or "").lower() == user["email"].lower()
+        ]
+        items.sort(key=lambda c: c.get("receivedAt") or "", reverse=True)
+        return self.send_json(200, {"items": items[:50], "count": len(items)})
+
+    def auth_change_password(self):
+        ip = self.client_address[0] if self.client_address else "?"
+        if rate_limited(ip, "changepw", limit=5, window_seconds=60):
+            return self.send_json(429, {"error": "Too many attempts, wait a minute and try again."})
+        if not self.same_origin_ok():
+            return self.send_json(403, {"error": "Cross-origin requests are not allowed"})
+        user = self.get_session_user()
+        if not user:
+            return self.send_json(401, {"error": "Not logged in"})
+        try:
+            payload = self.read_json_body()
+        except (ValueError, UnicodeDecodeError):
+            return self.send_json(400, {"error": "Invalid JSON body"})
+        current_pw = str(payload.get("currentPassword") or "")
+        new_pw = str(payload.get("newPassword") or "")
+        if len(new_pw) < 8:
+            return self.send_json(400, {"error": "New password must be at least 8 characters"})
+        _salt, candidate = hash_password(current_pw, bytes.fromhex(user["salt"]))
+        if not hmac.compare_digest(candidate, user["passwordHash"]):
+            return self.send_json(401, {"error": "Current password is incorrect"})
+
+        salt_hex, hash_hex = hash_password(new_pw)
+        with _orders_lock:
+            users = load_users()
+            stored = users.get(user["email"])
+            if not stored:
+                return self.send_json(404, {"error": "User not found"})
+            stored["salt"] = salt_hex
+            stored["passwordHash"] = hash_hex
+            users[user["email"]] = stored
+            save_users(users)
+            # Revoke every other session for this user, keep the current one.
+            current_hash = hashlib.sha256(self.get_session_token().encode("utf-8")).hexdigest()
+            sessions = load_sessions()
+            sessions = {
+                k: v for k, v in sessions.items()
+                if v.get("userId") != user["id"] or k == current_hash
+            }
+            save_sessions(sessions)
+        audit_log("auth.change_password", user["email"])
+        return self.send_json(200, {"ok": True})
 
     def crypto_invoice(self):
         ip = self.client_address[0] if self.client_address else "?"
@@ -983,6 +1160,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "usdAmount must be a number"})
         if usd_amount < 1 or usd_amount > 100000:
             return self.send_json(400, {"error": "Amount must be between $1 and $100,000"})
+
+        # Server-side price check for catalog products: never trust the
+        # client total. Expected = wholesale pack price x markup x keys.
+        sub_id = payload.get("subId")
+        if sub_id:
+            try:
+                purchase_amount = int(payload.get("purchaseAmount") or payload.get("gb") or 1)
+            except (TypeError, ValueError):
+                return self.send_json(400, {"error": "purchaseAmount must be a positive integer"})
+            if purchase_amount < 1 or purchase_amount > 100:
+                return self.send_json(400, {"error": "purchaseAmount must be between 1 and 100"})
+            live_status, live_data = fetch_live_catalog()
+            expected = None
+            if live_status == 200:
+                for item in live_data.get("items", []):
+                    for opt in item.get("options") or []:
+                        if opt.get("subId") == sub_id and opt.get("final") is not None:
+                            expected = float(opt["final"]) * PRICE_MARKUP * purchase_amount
+            if expected is not None and abs(usd_amount - expected) / expected > 0.05:
+                return self.send_json(400, {"error": "Price changed. Refresh the catalog and try again."})
 
         rate = get_usd_rates().get(currency) or 0
         if not rate:
@@ -1094,8 +1291,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(404, {"error": "Order not found"})
             if order["status"] == "pending_payment":
                 return self.send_json(409, {"error": "Order is not paid yet"})
-            if order["status"] == "cancelled":
-                return self.send_json(409, {"error": "Order is cancelled"})
+            if order["status"] in ("cancelled", "refunded"):
+                return self.send_json(409, {"error": "Order is cancelled or refunded"})
             if order["status"] == "fulfilled":
                 return self.send_json(409, {"error": "Order already delivered"})
             order["status"] = "fulfilled"
@@ -1108,6 +1305,7 @@ class Handler(BaseHTTPRequestHandler):
             orders[order_id] = order
             save_orders(orders)
 
+        audit_log("order.fulfill_manual", order_id)
         return self.send_json(200, {"ok": True, "orderId": order_id, "status": "fulfilled"})
 
     def crypto_verify(self):
@@ -1232,6 +1430,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_login()
         if path == "/api/auth/logout":
             return self.auth_logout()
+        if path == "/api/auth/change-password":
+            return self.auth_change_password()
+        if path == "/api/admin/announcement":
+            return self.admin_announcement_save()
+        if path.startswith("/api/orders/") and path.endswith("/refund"):
+            return self.order_refund(unquote(path.split("/")[3]))
         if path == "/api/contact":
             return self.contact_submit()
         if path == "/api/crypto/invoice":

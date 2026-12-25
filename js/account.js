@@ -91,3 +91,97 @@ document.addEventListener("DOMContentLoaded", async () => {
     setMessage(e.message || "Could not load your orders.", "err");
   }
 });
+/* ---------- Change password + my messages ---------- */
+document.addEventListener("DOMContentLoaded", async () => {
+  const pwForm = document.getElementById("change-password-form");
+  const pwMsg = document.getElementById("pw-msg");
+
+  function pwSetMessage(text, kind) {
+    if (!pwMsg) return;
+    pwMsg.textContent = text;
+    pwMsg.className = "crypto-msg " + (kind || "info");
+    pwMsg.style.display = text ? "block" : "none";
+  }
+
+  if (pwForm) {
+    pwForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const currentPassword = document.getElementById("pw-current").value;
+      const newPassword = document.getElementById("pw-new").value;
+      const confirmPassword = document.getElementById("pw-confirm").value;
+
+      if (newPassword !== confirmPassword) {
+        pwSetMessage("New passwords do not match.", "err");
+        return;
+      }
+      if (newPassword.length < 8) {
+        pwSetMessage("New password must be at least 8 characters.", "err");
+        return;
+      }
+
+      const btn = pwForm.querySelector("button[type='submit']");
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Updating…";
+      try {
+        const resp = await fetch(`${window.PP_API_BASE || ""}/api/auth/change-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || "Could not change password.");
+        pwForm.reset();
+        pwSetMessage("Password changed. Your other sessions were signed out.", "ok");
+      } catch (err) {
+        pwSetMessage(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    });
+  }
+
+  const contactsBody = document.getElementById("account-contacts-body");
+  if (contactsBody) {
+    try {
+      const resp = await fetch(`${window.PP_API_BASE || ""}/api/my-contacts`, {
+        headers: { Accept: "application/json" },
+        credentials: "include",
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const items = data.items || [];
+      contactsBody.innerHTML = "";
+      if (!items.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.style.textAlign = "center";
+        td.textContent = "No messages yet.";
+        tr.appendChild(td);
+        contactsBody.appendChild(tr);
+        return;
+      }
+      items.forEach((msg) => {
+        const tr = document.createElement("tr");
+        const dateTd = document.createElement("td");
+        const d = msg.receivedAt ? new Date(msg.receivedAt) : null;
+        dateTd.textContent = d && !Number.isNaN(d.getTime()) ? d.toLocaleString() : "-";
+        const interestTd = document.createElement("td");
+        interestTd.textContent = msg.interest || "-";
+        interestTd.className = "strong";
+        const messageTd = document.createElement("td");
+        messageTd.textContent = msg.message || "-";
+        messageTd.className = "admin-key";
+        tr.appendChild(dateTd);
+        tr.appendChild(interestTd);
+        tr.appendChild(messageTd);
+        contactsBody.appendChild(tr);
+      });
+    } catch (e) {
+      // Messages section is optional, orders above still work.
+    }
+  }
+});

@@ -222,6 +222,35 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         deliveryTd.textContent = "-";
       }
+      if (status === "paid" || status === "fulfilled") {
+        const refundBtn = document.createElement("button");
+        refundBtn.type = "button";
+        refundBtn.className = "btn btn-ghost btn-sm";
+        refundBtn.style.marginLeft = "8px";
+        refundBtn.textContent = "Mark refunded";
+        refundBtn.addEventListener("click", async () => {
+          if (!confirm("Mark this order as refunded? Send the crypto back to the customer yourself first.")) return;
+          refundBtn.disabled = true;
+          refundBtn.textContent = "Saving…";
+          try {
+            const resp = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(order.id)}/refund`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Admin-Password": sessionStorage.getItem(STORAGE_KEY) || "",
+              },
+              body: JSON.stringify({}),
+            });
+            if (!resp.ok) throw new Error("failed");
+            await loadAll();
+          } catch (e) {
+            refundBtn.disabled = false;
+            refundBtn.textContent = "Failed, retry";
+          }
+        });
+        deliveryTd.appendChild(document.createElement("br"));
+        deliveryTd.appendChild(refundBtn);
+      }
       tr.appendChild(deliveryTd);
       ordersBody.appendChild(tr);
     });
@@ -303,6 +332,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setText("sys-telegram", status.telegramConfigured ? "On" : "Off (set bot token + chat ID in .env)");
     setText("sys-pending", status.ordersPending ?? "-");
     setText("sys-paid", status.ordersPaidAwaitingDelivery ?? "-");
+    setText("sys-markup", status.markup ? "x" + status.markup : "-");
 
     const warn = document.getElementById("low-balance-warning");
     if (warn) {
@@ -316,6 +346,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function renderAudit(items) {
+    const tbody = document.getElementById("audit-body");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    if (!items.length) {
+      emptyRow(tbody, 3, "No audit events yet.");
+      return;
+    }
+    items.forEach((item) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(makeCell(fmtDate(item.at)));
+      tr.appendChild(makeCell(item.action || "-", "strong"));
+      tr.appendChild(makeCell(item.detail || "-", "admin-key"));
+      tbody.appendChild(tr);
+    });
+  }
+
   async function loadAll() {
     const now = new Date();
     const from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
@@ -323,7 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `?from=${encodeURIComponent(from.toISOString())}` +
       `&to=${encodeURIComponent(now.toISOString())}`;
 
-    const [balance, analytics, purchases, operations, orders, status, users, contacts] = await Promise.all([
+    const [balance, analytics, purchases, operations, orders, status, users, contacts, audit] = await Promise.all([
       fetchJson("/api/balance"),
       fetchJson("/api/analytics" + analyticsQuery),
       fetchJson("/api/purchases?limit=20&offset=0"),
@@ -332,6 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
       fetchJson("/api/admin/status"),
       fetchJson("/api/admin/users"),
       fetchJson("/api/admin/contacts"),
+      fetchJson("/api/admin/audit"),
     ]);
 
     balanceEl.textContent = money(balance.partnerBalance);
@@ -344,7 +392,18 @@ document.addEventListener("DOMContentLoaded", () => {
     renderOrders(orders.items || []);
     renderUsers(users.items || []);
     renderContacts(contacts.items || []);
+    renderAudit(audit.items || []);
     renderStatus(status, balance.partnerBalance);
+
+    try {
+      const ann = await fetchJson("/api/announcement");
+      const ta = document.getElementById("admin-announcement-text");
+      const cb = document.getElementById("admin-announcement-enabled");
+      if (ta) ta.value = ann.text || "";
+      if (cb) cb.checked = ann.enabled !== false;
+    } catch (e) {
+      // Announcement editor is optional, dashboard data above already loaded.
+    }
 
     gate.hidden = true;
     dashboard.hidden = false;
@@ -395,6 +454,32 @@ document.addEventListener("DOMContentLoaded", () => {
   logoutBtn.addEventListener("click", () => {
     lock("Locked. Your password was cleared from this tab.", "info");
   });
+
+  const announcementSaveBtn = document.getElementById("admin-announcement-save");
+  if (announcementSaveBtn) {
+    announcementSaveBtn.addEventListener("click", async () => {
+      const ta = document.getElementById("admin-announcement-text");
+      const cb = document.getElementById("admin-announcement-enabled");
+      const msg = document.getElementById("announcement-msg");
+      announcementSaveBtn.disabled = true;
+      try {
+        const resp = await fetch(`${API_BASE}/api/admin/announcement`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Password": sessionStorage.getItem(STORAGE_KEY) || "",
+          },
+          body: JSON.stringify({ text: ta ? ta.value : "", enabled: cb ? cb.checked : true }),
+        });
+        if (!resp.ok) throw new Error("failed");
+        if (msg) msg.textContent = "Saved ✓";
+      } catch (e) {
+        if (msg) msg.textContent = "Save failed";
+      }
+      announcementSaveBtn.disabled = false;
+      setTimeout(() => { if (msg) msg.textContent = ""; }, 2500);
+    });
+  }
 
   /* ---------- Orders filter, search, export, copy links ---------- */
   const filterSel = document.getElementById("orders-filter-status");

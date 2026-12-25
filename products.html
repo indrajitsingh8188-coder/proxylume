@@ -396,11 +396,30 @@
         <button class="filter-tab" data-filter="mobile">Mobile</button>
         <button class="filter-tab" data-filter="ipv4">IPv4</button>
         <button class="filter-tab" data-filter="vpn">VPN</button>
+        <button class="filter-tab" data-filter="fav">Favourites</button>
       </div>
 
       <div class="search-wrap reveal">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input type="text" id="product-search" placeholder="Search a network… try '9proxy' or 'mobile'" aria-label="Search products" />
+      </div>
+
+      <div class="catalog-tools reveal">
+        <select id="sort-select" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to high</option>
+          <option value="price-desc">Price: High to low</option>
+          <option value="rating">Top rated</option>
+          <option value="name">Name A to Z</option>
+        </select>
+        <select id="price-filter" aria-label="Filter by price">
+          <option value="any">Any price</option>
+          <option value="under1">Under $1</option>
+          <option value="1to2">$1 to $2</option>
+          <option value="2to5">$2 to $5</option>
+          <option value="over5">$5 and above</option>
+        </select>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-filters">Clear all filters</button>
       </div>
 
       <div id="live-sync-status" class="live-sync" role="status"></div>
@@ -413,49 +432,49 @@
           <span class="popular-tag">Top seller</span>
           <div class="provider-top"><div class="provider-avatar av-coral">9P<img class="provider-logo" src="assets/providers/9proxy.webp" alt="9Proxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">9Proxy</div><div class="provider-cat">Residential SOCKS5 · per IP</div></div></div>
           <p>Residential SOCKS5 IPs. The default recommendation for most scraping and automation jobs.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(170)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.52</span> <span class="unit">/ 5 pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(170)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.46</span> <span class="unit">/ 5 pack</span></div></div>
           <button type="button" class="btn btn-primary btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-1" data-category="residential">
           <div class="provider-top"><div class="provider-avatar av-teal">LK<img class="provider-logo" src="assets/providers/lokiproxy.webp" alt="LokiProxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">LokiProxy</div><div class="provider-cat">Residential · per IP</div></div></div>
           <p>Our cheapest entry point in the whole catalog. Great for high-volume and testing.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(52)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.39</span> <span class="unit">/ 5 pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(52)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.34</span> <span class="unit">/ 5 pack</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-2" data-category="residential">
           <div class="provider-top"><div class="provider-avatar av-yellow">711<img class="provider-logo" src="assets/providers/711proxy.webp" alt="711Proxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">711Proxy</div><div class="provider-cat">Residential · per IP</div></div></div>
           <p>City-level targeting, popular with SEO tools and rank trackers.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(69)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.47</span> <span class="unit">/ 5 pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(69)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.41</span> <span class="unit">/ 5 pack</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal" data-category="residential">
           <div class="provider-top"><div class="provider-avatar av-blue">NV<img class="provider-logo" src="assets/providers/novproxy.webp" alt="NovProxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">NovProxy</div><div class="provider-cat">Residential · per IP</div></div></div>
           <p>5.0★ rated with careful IP quality. Good when a site keeps flagging other residential IPs.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(46)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.55</span> <span class="unit">/ 10 pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(46)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.48</span> <span class="unit">/ 10 pack</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-1" data-category="residential">
           <div class="provider-top"><div class="provider-avatar av-pink">HD<img class="provider-logo" src="assets/providers/hideproxy.webp" alt="Hide Proxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">Hide Proxy</div><div class="provider-cat">Residential · per IP</div></div></div>
           <p>Straightforward residential pool at a fair price. A quiet, reliable workhorse.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(15)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.47</span> <span class="unit">/ 5 pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(15)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.41</span> <span class="unit">/ 5 pack</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-2" data-category="residential">
           <div class="provider-top"><div class="provider-avatar av-green">CL<img class="provider-logo" src="assets/providers/cliproxy.webp" alt="CLiProxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">CLiProxy</div><div class="provider-cat">Residential · per IP</div></div></div>
           <p>Newer network, small pool, good behaviour so far. Worth testing on tough targets with a small pack.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(15)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.85</span> <span class="unit">/ 10 pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(15)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.75</span> <span class="unit">/ 10 pack</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal" data-category="residential">
           <div class="provider-top"><div class="provider-avatar av-coral">24<img class="provider-logo" src="assets/providers/staticresidentialproxy.webp" alt="Static Residential · 24h logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">Static Residential · 24h</div><div class="provider-cat">Static residential · 24 hours</div></div></div>
           <p>One residential IP held for a full day. For logins and sessions that can't rotate mid-task.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(12)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$3.25</span> <span class="unit">/ 24h IP</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(12)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$2.88</span> <span class="unit">/ 24h IP</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
@@ -478,21 +497,21 @@
         <div class="card provider-card hoverable reveal reveal-delay-2" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-yellow">NG<img class="provider-logo" src="assets/providers/novproxygb.webp" alt="NovProxy GB logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">NovProxy GB</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>NovProxy's per-GB format, the cheapest "careful quality" GB option we sell.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> New listing</div><div class="provider-price"><span class="from">from</span><span class="amount">$1.29</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> New listing</div><div class="provider-price"><span class="from">from</span><span class="amount">$1.14</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-blue">7G<img class="provider-logo" src="assets/providers/711proxygb.webp" alt="711Proxy GB logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">711Proxy GB</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>Per-GB version of 711Proxy, the SEO agencies' favourite in our order book.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(14)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.47</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(14)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.30</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-1" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-green">LG<img class="provider-logo" src="assets/providers/lokiproxygb.webp" alt="LokiProxy GB logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">LokiProxy GB</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>Sticky-session capable GB plans. EU routes especially are requested a lot.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(4)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.83</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(4)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.62</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
@@ -506,21 +525,21 @@
         <div class="card provider-card hoverable reveal" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-pink">RL<img class="provider-logo" src="assets/providers/rolaproxy.webp" alt="Rola Proxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">Rola Proxy</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>Mid-priced residential GB pool, 5.0★ from its small review set. Decent EU coverage.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(4)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.43</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(4)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.26</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-1" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-teal">IP<img class="provider-logo" src="assets/providers/ipdunargb.webp" alt="IPdunar GB logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">IPdunar GB</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>Our cheapest GB listing. Perfect for cheap test runs and low-stakes jobs.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(1)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.16</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(1)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.02</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-2" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-blue">PX<img class="provider-logo" src="assets/providers/proxy001.webp" alt="Proxy001 logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">Proxy001</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>A 5.0★ record. One of the best value GB pools in the catalog.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(5)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.10</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(5)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.98</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
@@ -534,14 +553,14 @@
         <div class="card provider-card hoverable reveal reveal-delay-1" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-green">IR<img class="provider-logo" src="assets/providers/iprocketpremium.webp" alt="IProcket Premium logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">IProcket Premium</div><div class="provider-cat">Residential premium · per GB</div></div></div>
           <p>Top-priced pool for targets where everything cheaper gets blocked.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(5)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$2.93</span> <span class="unit">/ 2 GB pack</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 5.0 <span class="count">(5)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$2.59</span> <span class="unit">/ 2 GB pack</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
         <div class="card provider-card hoverable reveal reveal-delay-2" data-category="residential-gb">
           <div class="provider-top"><div class="provider-avatar av-coral">UR<img class="provider-logo" src="assets/providers/universeresidentialgb.webp" alt="Universe Residential GB logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">Universe Residential GB</div><div class="provider-cat">Residential · billed per GB</div></div></div>
           <p>House-brand GB pool. No reviews yet, we'll set you up with a small test first.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> New listing</div><div class="provider-price"><span class="from">from</span><span class="amount">$2.60</span> <span class="unit">/ GB</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> New listing</div><div class="provider-price"><span class="from">from</span><span class="amount">$2.30</span> <span class="unit">/ GB</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
@@ -550,7 +569,7 @@
           <span class="popular-tag">For SMM</span>
           <div class="provider-top"><div class="provider-avatar av-teal">US<img class="provider-logo" src="assets/providers/usmobileproxies.webp" alt="US Mobile Proxies logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">US Mobile Proxies</div><div class="provider-cat">Mobile 4G/5G · US</div></div></div>
           <p>US carrier IPs for Instagram, TikTok and Facebook account work. 4.5★, shown as-is, it's still our top mobile seller.</p>
-          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★☆</span> 4.5 <span class="count">(6)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.35</span> <span class="unit">/ day</span></div></div>
+          <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★☆</span> 4.5 <span class="count">(6)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$1.20</span> <span class="unit">/ day</span></div></div>
           <button type="button" class="btn btn-ghost btn-sm order-btn">Order</button>
         </div>
 
@@ -646,6 +665,12 @@
       <h3 id="order-title" style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; margin-bottom: 2px;">Place your order</h3>
       <p style="color: var(--muted); margin-bottom: 12px;">Product: <b style="color: var(--ink);" id="order-product-name">-</b></p>
 
+      <div class="checkout-steps" id="order-steps" aria-hidden="true">
+        <span data-step="1" class="active">1 · Pack and keys</span>
+        <span data-step="2">2 · Delivery</span>
+        <span data-step="3">3 · Payment</span>
+      </div>
+
       <div class="form-group">
         <div id="order-packs" class="pack-grid pack-grid-compact" role="radiogroup" aria-label="Select quantity pack"></div>
       </div>
@@ -688,6 +713,8 @@
         <div id="order-amount-due" style="font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; color: var(--coral-dark); margin: 4px 0 8px;"></div>
         <div style="font-weight:700; font-size:0.9rem;">To this address:</div>
         <div class="crypto-address" id="order-address"></div>
+        <img id="order-qr" alt="Payment QR code" width="180" height="180" style="display:none; margin: 4px 0 10px; border:2px solid var(--ink); border-radius:12px; background:#fff;" />
+        <p id="order-countdown" style="color: var(--muted); font-size: 0.88rem; margin: 0 0 6px;"></p>
         <p style="color: var(--muted); font-size: 0.88rem;">USDT means TRC20 only. The invoice stays valid for 30 minutes.</p>
         <div class="form-group" style="margin-top: 14px;">
           <label for="order-txid">Already paid? Paste your transaction ID</label>

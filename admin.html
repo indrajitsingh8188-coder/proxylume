@@ -84,6 +84,14 @@
         <div class="order-invoice-line"><span class="k">Telegram notifications</span><span class="v" id="sys-telegram">-</span></div>
         <div class="order-invoice-line"><span class="k">Pending payments</span><span class="v" id="sys-pending">-</span></div>
         <div class="order-invoice-line"><span class="k">Paid, awaiting delivery</span><span class="v" id="sys-paid">-</span></div>
+        <div class="order-invoice-line"><span class="k">Selling markup</span><span class="v" id="sys-markup">-</span></div>
+        <div style="margin-top:16px;">
+          <label for="admin-announcement-text" style="display:block;font-weight:700;margin-bottom:8px;">Top announcement bar</label>
+          <textarea id="admin-announcement-text" rows="2" style="width:100%;padding:11px 13px;border:2px solid var(--ink);border-radius:11px;font-family:var(--font-body);font-size:16px;"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;margin:10px 0;"><input type="checkbox" id="admin-announcement-enabled" style="width:18px;height:18px;accent-color:var(--coral-dark);" /> Show announcement bar</label>
+          <button type="button" class="btn btn-primary btn-sm" id="admin-announcement-save">Save announcement</button>
+          <span id="announcement-msg" style="margin-left:10px;font-weight:700;"></span>
+        </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
           <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/products.html">Copy catalog link</button>
           <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/login.html">Copy login link</button>
@@ -155,6 +163,17 @@
             <tr><th>Date</th><th>Name</th><th>Email</th><th>Interest</th><th>Message</th></tr>
           </thead>
           <tbody id="contacts-body"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; margin-top: 44px;">Audit log</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">Security relevant admin and account actions, newest first.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Action</th><th>Detail</th></tr>
+          </thead>
+          <tbody id="audit-body"></tbody>
         </table>
       </div>
     </section>

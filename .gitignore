@@ -4,9 +4,14 @@ server/orders.json
 server/contacts.json
 server/users.json
 server/sessions.json
+server/announcement.json
+server/audit.json
 server/*.tmp
+.vercel/
 
 # Python cache
 **/__pycache__/
 
 .DS_Store
+
+.vercel

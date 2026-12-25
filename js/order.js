@@ -161,6 +161,40 @@ document.addEventListener("DOMContentLoaded", () => {
   const verifyBtn = document.getElementById("order-verify-btn");
   const msgEl = document.getElementById("order-msg");
   const purchaseBox = document.getElementById("order-purchase");
+  const qrImg = document.getElementById("order-qr");
+  const countdownEl = document.getElementById("order-countdown");
+  let countdownTimer = null;
+
+  function setStep(n) {
+    document.querySelectorAll("#order-steps span").forEach((s) => {
+      s.classList.toggle("active", Number(s.dataset.step) <= n);
+    });
+  }
+
+  function clearCountdown() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  }
+
+  function startCountdown(expiresAt) {
+    clearCountdown();
+    if (!countdownEl || !expiresAt) return;
+    const target = new Date(expiresAt).getTime();
+    if (Number.isNaN(target)) return;
+    const tick = () => {
+      const left = Math.max(0, target - Date.now());
+      const mm = String(Math.floor(left / 60000)).padStart(2, "0");
+      const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+      countdownEl.textContent = left > 0
+        ? `Invoice expires in ${mm}:${ss}`
+        : "Invoice expired. Create a new invoice to pay.";
+      if (left <= 0) clearCountdown();
+    };
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
   const keysInput = document.getElementById("order-keys");
   const keysMinus = document.getElementById("order-keys-minus");
   const keysPlus = document.getElementById("order-keys-plus");
@@ -359,6 +393,13 @@ document.addEventListener("DOMContentLoaded", () => {
     purchaseBox.textContent = "";
     txidInput.value = "";
     setMessage("", "");
+    setStep(1);
+    clearCountdown();
+    if (qrImg) {
+      qrImg.style.display = "none";
+      qrImg.removeAttribute("src");
+    }
+    if (countdownEl) countdownEl.textContent = "";
     if (keysInput) {
       keysInput.value = 1;
       keysInput.max = current.maxKeys;
@@ -383,6 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function closeModal() {
+    clearCountdown();
     modal.hidden = true;
     document.body.style.overflow = "";
   }
@@ -417,6 +459,11 @@ document.addEventListener("DOMContentLoaded", () => {
     keysMinus.addEventListener("click", () => setKeys(getKeys() - 1));
     keysPlus.addEventListener("click", () => setKeys(getKeys() + 1));
     keysInput.addEventListener("change", () => setKeys(keysInput.value));
+  }
+  if (contactInput) {
+    contactInput.addEventListener("input", () => {
+      if (contactInput.value.trim().length >= 3) setStep(2);
+    });
   }
 
 
@@ -482,6 +529,12 @@ document.addEventListener("DOMContentLoaded", () => {
       amountDueEl.textContent = `${Number(data.cryptoAmount).toFixed(decimals)} ${data.currency} (about $${Number(data.usdAmount).toFixed(2)})`;
       addressEl.textContent = data.address;
       cryptoResult.style.display = "block";
+      setStep(3);
+      if (qrImg && data.address) {
+        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(data.address);
+        qrImg.style.display = "block";
+      }
+      startCountdown(data.expiresAt);
       purchaseBox.style.display = "none";
       purchaseBox.textContent = "";
       setMessage("Invoice created. Pay the exact amount, then paste your transaction ID below to verify.", "info");
@@ -529,8 +582,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         purchaseBox.textContent = "Your proxies / activation keys:\n" + lines.join("\n");
         purchaseBox.style.display = "block";
+        clearCountdown();
         setMessage("Payment confirmed and your proxies are ready above. Save them now, and keep your order ID safe: " + currentOrderId, "ok");
       } else if (data.paymentStatus === "paid" || data.status === "paid" || data.status === "fulfilled") {
+        clearCountdown();
         setMessage(
           (data.message || "Payment confirmed.") +
           ` Keep your order ID and check delivery on the Order Status page (footer link), or message us on Telegram with it: ${currentOrderId}`,

@@ -11,3 +11,8 @@
    ============================================================ */
 
 window.PP_API_BASE = "";
+
+// Centralized site settings. Change them here only.
+window.PP_MARKUP = 1.15; // selling price = wholesale cost x markup
+window.PP_TELEGRAM = ""; // support handle without @, e.g. "proxylume_support"
+window.PP_SUPPORT_EMAIL = "support@proxylume.com";
