@@ -12,7 +12,7 @@ There is no pricing page and no wallet system. Orders are per order, paid in cry
 
 | File | Contents |
 | --- | --- |
-| `index.html` | Home: mascot hero, provider marquee, how it works, featured networks, per GB price table, direct vs ProxyLume comparison, testimonials |
+| `index.html` | Home: mascot hero, provider marquee, how it works, featured networks, per GB price table, direct vs ProxyLume comparison |
 | `products.html` | Full catalog: 23 products, category filters (per IP, per GB, Mobile, IPv4, VPN), live search, mascot empty state |
 | `about.html` | Founder story in first person, sample Telegram chat, timeline |
 | `contact.html` | Contact channels and form (posts to the backend, see below) |
@@ -33,7 +33,6 @@ There is no pricing page and no wallet system. Orders are per order, paid in cry
 1. In `contact.html` and the footers, replace the Telegram links with your real handle.
 2. Replace `support@proxylume.com` with your real email across all pages.
 3. Set your own margins in `js/live-catalog.js` and `js/order.js`, then regenerate the static card prices to match.
-4. Replace the sample testimonials with real customer quotes over time.
 5. Fill the crypto wallet addresses and Telegram bot settings in `server/.env` (see `server/README.md`).
 
 ## Deploy
