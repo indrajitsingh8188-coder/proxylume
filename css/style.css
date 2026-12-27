@@ -2033,3 +2033,49 @@ html, body { overflow-x: clip; }
   .mascot-wrap img { width: 100%; height: auto; }
   .btn { padding: 12px 18px; }
 }
+
+
+/* ---------- Dark mode animations ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* ambient glow drift behind the whole page */
+  :root[data-theme="dark"] body {
+    animation: darkBgDrift 16s ease-in-out infinite alternate;
+  }
+
+  @keyframes darkBgDrift {
+    from { background-position: 85% -60px, -10% 260px, 0 0; }
+    to { background-position: 78% -20px, -4% 320px, 24px 24px; }
+  }
+
+  /* Lumo's glow breathing in the hero */
+  :root[data-theme="dark"] .mascot-wrap img {
+    animation: darkGlowPulse 3.2s ease-in-out infinite;
+  }
+
+  @keyframes darkGlowPulse {
+    0%, 100% { filter: drop-shadow(0 22px 44px rgba(255, 107, 53, 0.35)); }
+    50% { filter: drop-shadow(0 22px 68px rgba(255, 107, 53, 0.55)); }
+  }
+
+  /* headline gradient slowly travelling */
+  :root[data-theme="dark"] .hero h1 .squiggle {
+    background-image: linear-gradient(92deg, #FF8A5C 0%, #FFC53D 50%, #FF8A5C 100%);
+    background-size: 200% 100%;
+    animation: squiggleShift 6s linear infinite;
+  }
+
+  @keyframes squiggleShift {
+    from { background-position: 0% 0; }
+    to { background-position: 200% 0; }
+  }
+
+  /* CTA banner glow breathing */
+  :root[data-theme="dark"] .cta-banner {
+    animation: ctaGlowPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes ctaGlowPulse {
+    0%, 100% { box-shadow: 0 24px 60px rgba(255, 107, 53, 0.28); }
+    50% { box-shadow: 0 24px 80px rgba(255, 107, 53, 0.45); }
+  }
+}
