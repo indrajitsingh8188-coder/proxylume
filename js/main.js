@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
     themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0E1A2E" : "#182A46");
+    if (meta) meta.setAttribute("content", dark ? "#0B1220" : "#182A46");
   }
 
   paintThemeBtn();
