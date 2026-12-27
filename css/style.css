@@ -1780,3 +1780,158 @@ body.logged-in #nav-login, body.logged-in #nav-signup { display: none !important
 @media (max-width: 900px) {
   .compare-bar { bottom: 84px; }
 }
+/* ---------- Dark-first design layer ---------- */
+/* glassy premium surfaces */
+:root[data-theme="dark"] .card {
+  background-color: #131F36;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--d-border);
+}
+
+:root[data-theme="dark"] .hero-badge {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+:root[data-theme="dark"] .hero-badge .dot { border-color: var(--d-border); }
+
+/* gradient headline word */
+:root[data-theme="dark"] .hero h1 .squiggle {
+  background: linear-gradient(92deg, #FF8A5C 0%, #FFC53D 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  padding-bottom: 2px;
+}
+
+/* glowing mascot */
+:root[data-theme="dark"] .mascot-wrap img {
+  filter: drop-shadow(0 22px 44px rgba(255, 107, 53, 0.35));
+}
+
+:root[data-theme="dark"] .cta-mascot {
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
+}
+
+/* gradient primary buttons with glow */
+:root[data-theme="dark"] .btn-primary {
+  background-image: linear-gradient(135deg, #FF7A45, #F4572A);
+  border-color: transparent;
+  box-shadow: 0 10px 26px rgba(255, 107, 53, 0.32);
+}
+
+:root[data-theme="dark"] .btn-primary:hover {
+  background-image: linear-gradient(135deg, #FF8A5C, #FF6B35);
+  box-shadow: 0 14px 32px rgba(255, 107, 53, 0.4);
+}
+
+:root[data-theme="dark"] .btn-teal {
+  background-image: linear-gradient(135deg, #14B8A6, #0F766E);
+  border-color: transparent;
+  box-shadow: 0 10px 26px rgba(20, 184, 166, 0.28);
+}
+
+:root[data-theme="dark"] .btn-ghost {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--d-border-strong);
+}
+
+:root[data-theme="dark"] .btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* frosted filter tabs, glowing active state */
+:root[data-theme="dark"] .filter-tab {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="dark"] .filter-tab.active {
+  background-image: linear-gradient(135deg, #FF7A45, #F4572A);
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(255, 107, 53, 0.3);
+}
+
+:root[data-theme="dark"] .checkout-steps span.active {
+  background-image: linear-gradient(135deg, #FF7A45, #F4572A);
+  border-color: transparent;
+}
+
+/* inset form fields on dark surfaces */
+:root[data-theme="dark"] :is(input, select, textarea) {
+  background-color: #0B1220;
+}
+
+:root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #7186A3;
+}
+
+:root[data-theme="dark"] :focus-visible {
+  outline: 2px solid #FF8A5C;
+  outline-offset: 2px;
+}
+
+/* dark gradient table prices */
+:root[data-theme="dark"] td.price-cell {
+  background: linear-gradient(92deg, #FF8A5C, #FFC53D);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* glass modal over dimmed backdrop */
+:root[data-theme="dark"] .order-overlay {
+  background: rgba(4, 8, 16, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+:root[data-theme="dark"] .order-modal-card {
+  background-color: #111C30;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
+  border: 1px solid var(--d-border-strong);
+}
+
+/* glowing CTA banner */
+:root[data-theme="dark"] .cta-banner {
+  background-color: #E8531F;
+  background-image:
+    radial-gradient(520px 220px at 85% 0%, rgba(255, 255, 255, 0.22), transparent 60%),
+    linear-gradient(135deg, #FF7A45, #E8531F);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 24px 60px rgba(255, 107, 53, 0.28);
+}
+
+:root[data-theme="dark"] .cta-banner .btn {
+  background: rgba(11, 18, 32, 0.88);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+:root[data-theme="dark"] .cta-banner .btn:hover { background: #0B1220; }
+
+/* teal glow over deep sections */
+:root[data-theme="dark"] .dark-section {
+  background-image: radial-gradient(760px 300px at 50% -80px, rgba(20, 184, 166, 0.10), transparent 70%);
+}
+
+/* footer fades to near-black */
+:root[data-theme="dark"] .footer {
+  background-image: linear-gradient(180deg, #0A1220, #05080F);
+}
+
+/* frosted compare bar + inset favourite buttons */
+:root[data-theme="dark"] .compare-bar {
+  background: rgba(19, 31, 54, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--d-border-strong);
+}
+
+:root[data-theme="dark"] .fav-btn { background-color: #0B1220; }
+
+/* links (never buttons) warm up on hover */
+:root[data-theme="dark"] a:not(.btn):hover { color: #FF8A5C; }
