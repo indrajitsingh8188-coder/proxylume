@@ -11,37 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ---------- Dark mode toggle ---------- */
-  const themeBtn = document.createElement("button");
-  themeBtn.type = "button";
-  themeBtn.className = "btn btn-ghost btn-sm theme-toggle";
-  themeBtn.id = "theme-toggle";
-
-  function paintThemeBtn() {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    const compact = window.matchMedia("(max-width: 640px)").matches;
-    themeBtn.textContent = compact ? (dark ? "☀" : "☾") : dark ? "☀ Light" : "☾ Dark";
-    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
-    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0B1220" : "#182A46");
-  }
-
-  paintThemeBtn();
-  window.addEventListener("resize", paintThemeBtn);
-  themeBtn.addEventListener("click", () => {
-    const dark = document.documentElement.getAttribute("data-theme") !== "dark";
-    if (dark) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-    }
-    try { localStorage.setItem("pp_theme", dark ? "dark" : "light"); } catch (e) {}
-    paintThemeBtn();
-  });
-  const navCta = document.querySelector(".nav-cta");
-  if (navCta) navCta.insertBefore(themeBtn, navCta.firstChild);
-
   /* ---------- Mobile menu ---------- */
   const hamburger = document.querySelector(".hamburger");
   const navLinks = document.querySelector(".nav-links");
@@ -84,6 +53,40 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => io.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("visible"));
+  }
+
+  /* ---------- Animated counters ---------- */
+  const counters = document.querySelectorAll("[data-count]");
+  const animateCounter = (el) => {
+    const target = parseFloat(el.dataset.count);
+    const suffix = el.dataset.suffix || "";
+    const decimals = (el.dataset.count.split(".")[1] || "").length;
+    const duration = 1600;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = target * eased;
+      el.textContent =
+        decimals > 0 ? value.toFixed(decimals) + suffix : Math.round(value).toLocaleString() + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  if ("IntersectionObserver" in window && counters.length) {
+    const counterIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            counterIO.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    counters.forEach((el) => counterIO.observe(el));
   }
 
   /* ---------- Product filters, search, sort, favourites ---------- */
@@ -234,109 +237,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     sortCards();
     applyFilters();
-  }
-
-  /* ---------- Product compare (max 3) + "/" focuses search ---------- */
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "/" || !searchInput) return;
-    const tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
-    e.preventDefault();
-    searchInput.focus();
-  });
-
-  const compareModal = document.getElementById("compare-modal");
-  if (gridEl && productCards.length && compareModal) {
-    const selected = [];
-    const bar = document.createElement("div");
-    bar.className = "compare-bar";
-    bar.hidden = true;
-    bar.innerHTML = '<span class="compare-bar-names"></span><span class="compare-bar-msg" role="status"></span><button type="button" class="btn btn-primary btn-sm" id="compare-open">Compare now</button> <button type="button" class="btn btn-ghost btn-sm" id="compare-clear">Clear</button>';
-    document.body.appendChild(bar);
-    const namesEl = bar.querySelector(".compare-bar-names");
-    const msgEl = bar.querySelector(".compare-bar-msg");
-
-    function paintBar() {
-      bar.hidden = selected.length === 0;
-      namesEl.textContent = selected
-        .map((c) => (c.querySelector(".provider-name")?.textContent || "").trim())
-        .join("  ·  ");
-    }
-
-    function resetCompareBtn(btn) {
-      btn.textContent = "+ Compare";
-      btn.setAttribute("aria-pressed", "false");
-      btn.classList.remove("is-selected");
-    }
-
-    productCards.forEach((card) => {
-      const orderBtn = card.querySelector(".order-btn");
-      if (!orderBtn) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-ghost btn-sm compare-btn";
-      btn.textContent = "+ Compare";
-      btn.setAttribute("aria-pressed", "false");
-      btn.setAttribute("aria-label", "Add to compare");
-      btn.addEventListener("click", () => {
-        const i = selected.indexOf(card);
-        if (i >= 0) {
-          selected.splice(i, 1);
-          resetCompareBtn(btn);
-        } else {
-          if (selected.length >= 3) {
-            msgEl.textContent = "Compare up to 3 products. Remove one first.";
-            return;
-          }
-          selected.push(card);
-          btn.textContent = "✓ Compare";
-          btn.setAttribute("aria-pressed", "true");
-          btn.classList.add("is-selected");
-        }
-        paintBar();
-      });
-      orderBtn.after(btn);
-    });
-
-    bar.querySelector("#compare-clear").addEventListener("click", () => {
-      selected.length = 0;
-      msgEl.textContent = "";
-      document.querySelectorAll(".compare-btn.is-selected").forEach(resetCompareBtn);
-      paintBar();
-    });
-
-    bar.querySelector("#compare-open").addEventListener("click", () => {
-      if (selected.length < 2) {
-        msgEl.textContent = "Pick at least 2 products to compare.";
-        return;
-      }
-      const tbody = document.getElementById("compare-body");
-      tbody.innerHTML = "";
-      selected.forEach((card) => {
-        const tr = document.createElement("tr");
-        const values = [
-          (card.querySelector(".provider-name")?.textContent || "-").trim(),
-          (card.querySelector(".provider-cat")?.textContent || "-").trim(),
-          (card.querySelector(".provider-price")?.textContent || "-").trim().replace(/\s+/g, " ").replace(/from\$/, "from $"),
-          (card.querySelector(".provider-rating")?.textContent || "-").trim().replace(/\s+/g, " "),
-        ];
-        values.forEach((v, idx) => {
-          const td = document.createElement("td");
-          td.textContent = v;
-          if (idx === 0) td.className = "strong";
-          if (idx === 2) td.className = "price-cell";
-          tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-      });
-      compareModal.hidden = false;
-    });
-
-    const compareClose = document.getElementById("compare-close");
-    if (compareClose) compareClose.addEventListener("click", () => { compareModal.hidden = true; });
-    compareModal.addEventListener("click", (e) => {
-      if (e.target === compareModal) compareModal.hidden = true;
-    });
   }
 
   /* ---------- FAQ accordion ---------- */
@@ -538,6 +438,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (backTopBtn) {
     backTopBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ---------- Hero order card gentle tilt (desktop pointers only) ---------- */
+  const heroVisual = document.querySelector(".hero-visual");
+  const orderCard = document.querySelector(".order-card");
+  if (heroVisual && orderCard && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    heroVisual.addEventListener("pointermove", (e) => {
+      const r = heroVisual.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      orderCard.style.transform = `rotate(1.2deg) perspective(800px) rotateY(${dx * 7}deg) rotateX(${-dy * 7}deg)`;
+    });
+    heroVisual.addEventListener("pointerleave", () => {
+      orderCard.style.transform = "rotate(1.2deg)";
     });
   }
 

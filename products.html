@@ -23,7 +23,6 @@
   <meta name="twitter:image" content="https://proxylume.com/assets/og-image.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="assets/manifest.webmanifest" />
-  <script>(function(){var t=null;try{t=localStorage.getItem("pp_theme");}catch(e){}if(t!=="light"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0B1220");}})();</script>
   <link rel="stylesheet" href="css/style.css" />
   <script type="application/ld+json">
 {
@@ -430,6 +429,7 @@
 
         <!-- ===== RESIDENTIAL PER IP ===== -->
         <div class="card provider-card hoverable reveal" data-category="residential">
+          <span class="popular-tag">Top seller</span>
           <div class="provider-top"><div class="provider-avatar av-coral">9P<img class="provider-logo" src="assets/providers/9proxy.webp" alt="9Proxy logo" width="100" height="100" loading="lazy" onerror="this.remove()" /></div><div><div class="provider-name">9Proxy</div><div class="provider-cat">Residential SOCKS5 · per IP</div></div></div>
           <p>Residential SOCKS5 IPs. The default recommendation for most scraping and automation jobs.</p>
           <div class="provider-meta"><div class="provider-rating"><span class="stars">★★★★★</span> 4.9 <span class="count">(170)</span></div><div class="provider-price"><span class="from">from</span><span class="amount">$0.46</span> <span class="unit">/ 5 pack</span></div></div>
@@ -656,24 +656,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- ===================== COMPARE MODAL ===================== -->
-  <div class="order-overlay" id="compare-modal" hidden>
-    <div class="order-modal-card" role="dialog" aria-modal="true" aria-labelledby="compare-title" style="padding: 24px;">
-      <button type="button" class="order-close" id="compare-close" aria-label="Close">×</button>
-      <span class="section-tag" style="margin-bottom: 8px;">Compare</span>
-      <h3 id="compare-title" style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; margin-bottom: 14px;">Side by side</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Product</th><th>Type</th><th>From price</th><th>Rating</th></tr>
-          </thead>
-          <tbody id="compare-body"></tbody>
-        </table>
-      </div>
-      <p style="color: var(--muted); font-size: 0.88rem; margin-top: 12px;">From price is the smallest pack. Open any product to see all pack sizes.</p>
-    </div>
-  </div>
 
   <!-- ===================== ORDER MODAL ===================== -->
   <div class="order-overlay" id="order-modal" hidden>
