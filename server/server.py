@@ -72,7 +72,7 @@ PRICE_MARKUP = float(os.environ.get("PRICE_MARKUP") or 1.15)
 ANNOUNCEMENT_PATH = Path(__file__).resolve().parent / "announcement.json"
 AUDIT_PATH = Path(__file__).resolve().parent / "audit.json"
 DEFAULT_ANNOUNCEMENT = {
-    "text": "Prices last updated 25 Dec 2026 · 23 networks, one balance · Pay with BTC, USDT or ETH",
+    "text": "Prices re-checked today · 9Proxy GB now $1.32/GB on ProxyLume · Pay with BTC, USDT or ETH",
     "enabled": True,
 }
 API_BASE = os.environ.get("PU_API_BASE", "https://api.proxyuniverse.org").rstrip("/")
