@@ -355,6 +355,12 @@ document.addEventListener("DOMContentLoaded", () => {
     currentOrderId = null;
 
     productNameEl.textContent = name;
+    const bestUseEl = document.getElementById("order-bestuse");
+    if (bestUseEl) {
+      const descEl = card.querySelector(":scope > p");
+      bestUseEl.textContent = descEl ? descEl.textContent.trim() : "";
+      bestUseEl.style.display = descEl ? "" : "none";
+    }
     // No visible quantity heading in the modal by owner request.
 
     packsEl.innerHTML = "";
