@@ -19,7 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function paintThemeBtn() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    themeBtn.textContent = dark ? "☀ Light" : "☾ Dark";
+    const compact = window.matchMedia("(max-width: 640px)").matches;
+    themeBtn.textContent = compact ? (dark ? "☀" : "☾") : dark ? "☀ Light" : "☾ Dark";
     themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
     themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -27,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   paintThemeBtn();
+  window.addEventListener("resize", paintThemeBtn);
   themeBtn.addEventListener("click", () => {
     const dark = document.documentElement.getAttribute("data-theme") !== "dark";
     if (dark) {

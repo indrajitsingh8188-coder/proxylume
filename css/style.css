@@ -1935,3 +1935,16 @@ body.logged-in #nav-login, body.logged-in #nav-signup { display: none !important
 
 /* links (never buttons) warm up on hover */
 :root[data-theme="dark"] a:not(.btn):hover { color: #FF8A5C; }
+
+/* Theme toggle stays visible on mobile too (nav buttons hide there) */
+#theme-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 640px) {
+  #theme-toggle { padding: 9px 12px; margin-right: 2px; }
+}
