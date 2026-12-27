@@ -1959,3 +1959,50 @@ body.logged-in #nav-login, body.logged-in #nav-signup { display: none !important
 /* Size fix: no sideways pan from off-canvas mobile menu / rotated stickers */
 html, body { overflow-x: hidden; }
 html, body { overflow-x: clip; }
+
+/* ---------- Dark contrast fixes ---------- */
+:root[data-theme="dark"] { --muted: #A9BED6; }
+
+:root[data-theme="dark"] .dark-section { color: #E8EEF7; }
+:root[data-theme="dark"] .dark-section .card { color: #E8EEF7; }
+:root[data-theme="dark"] .footer .logo { color: #E8EEF7; }
+
+:root[data-theme="dark"] .provider-avatar,
+:root[data-theme="dark"] .avatar { color: #182A46; }
+
+:root[data-theme="dark"] .step-num { color: #182A46; }
+:root[data-theme="dark"] .icon-box:not(.dark-section .icon-box) svg { stroke: #182A46; }
+
+:root[data-theme="dark"] .oc-chip { color: #0F766E; }
+:root[data-theme="dark"] .oc-row .v { color: #2DD4BF !important; }
+
+:root[data-theme="dark"] .sticker-yellow { color: #182A46; }
+:root[data-theme="dark"] .sticker-teal { color: #0B1220; }
+
+:root[data-theme="dark"] .btn-primary { color: #182A46; }
+:root[data-theme="dark"] .btn-teal { background-image: linear-gradient(135deg, #0F766E, #115E59); }
+:root[data-theme="dark"] .popular-tag { color: #182A46; }
+:root[data-theme="dark"] .checkout-steps span.active { color: #182A46; }
+
+:root[data-theme="dark"] #order-packs .selected,
+:root[data-theme="dark"] #order-packs .active,
+:root[data-theme="dark"] #order-packs [aria-checked="true"] { color: #182A46; }
+
+:root[data-theme="dark"] .live-sync { color: #0F766E; }
+:root[data-theme="dark"] .live-updated { color: #0F766E !important; }
+
+:root[data-theme="dark"] .crypto-msg.ok { color: #0F766E; }
+:root[data-theme="dark"] .crypto-msg.err { color: #9A3412; }
+
+:root[data-theme="dark"] .cta-banner {
+  background-image:
+    radial-gradient(520px 220px at 85% 0%, rgba(255, 255, 255, 0.18), transparent 60%),
+    linear-gradient(135deg, #EA580C, #C2410C);
+}
+:root[data-theme="dark"] .cta-banner p { color: #FFFFFF; }
+
+/* ---------- Dark contrast fixes (part 2) ---------- */
+:root[data-theme="dark"] .marquee-wrap { background: #0E1A2E; }
+:root[data-theme="dark"] .marquee { color: #E8EEF7; }
+:root[data-theme="dark"] .back-to-top { color: #182A46; }
+:root[data-theme="dark"] .cta-banner { background-color: #C2410C; }
