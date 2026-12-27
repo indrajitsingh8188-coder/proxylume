@@ -11,6 +11,37 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  /* ---------- Dark mode toggle ---------- */
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.className = "btn btn-ghost btn-sm theme-toggle";
+  themeBtn.id = "theme-toggle";
+
+  function paintThemeBtn() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const compact = window.matchMedia("(max-width: 640px)").matches;
+    themeBtn.textContent = compact ? (dark ? "☀" : "☾") : dark ? "☀ Light" : "☾ Dark";
+    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0B1220" : "#182A46");
+  }
+
+  paintThemeBtn();
+  window.addEventListener("resize", paintThemeBtn);
+  themeBtn.addEventListener("click", () => {
+    const dark = document.documentElement.getAttribute("data-theme") !== "dark";
+    if (dark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    try { localStorage.setItem("pp_theme", dark ? "dark" : "light"); } catch (e) {}
+    paintThemeBtn();
+  });
+  const navCta = document.querySelector(".nav-cta");
+  if (navCta) navCta.insertBefore(themeBtn, navCta.firstChild);
+
   /* ---------- Mobile menu ---------- */
   const hamburger = document.querySelector(".hamburger");
   const navLinks = document.querySelector(".nav-links");
