@@ -2006,3 +2006,30 @@ html, body { overflow-x: clip; }
 :root[data-theme="dark"] .marquee { color: #E8EEF7; }
 :root[data-theme="dark"] .back-to-top { color: #182A46; }
 :root[data-theme="dark"] .cta-banner { background-color: #C2410C; }
+
+/* ---------- Resize pass: fluid sizing on small screens ---------- */
+@media (max-width: 860px) {
+  .hero-visual { min-height: 0; }
+  .order-card { margin-left: 0; width: 100%; max-width: 420px; }
+}
+
+@media (max-width: 620px) {
+  .section { padding: 48px 0; }
+  .hero { padding: 16px 0 48px; }
+  .hero h1 { font-size: clamp(1.85rem, 9vw, 2.3rem); }
+  .hero-sub { font-size: 1rem; }
+  .topbar { font-size: 0.78rem; padding: 8px 12px; }
+  .card { padding: 22px; }
+  .hero-buttons { flex-wrap: wrap; }
+  .hero-buttons .btn { flex: 1 1 150px; justify-content: center; }
+  .cta-banner { padding: 36px 20px; }
+  .order-modal-card { padding: 20px 16px; }
+}
+
+@media (max-width: 400px) {
+  .container { width: 94%; }
+  .hero h1 { font-size: 1.75rem; }
+  .mascot-wrap { width: 100px; }
+  .mascot-wrap img { width: 100%; height: auto; }
+  .btn { padding: 12px 18px; }
+}
