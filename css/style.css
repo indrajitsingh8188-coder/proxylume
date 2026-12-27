@@ -1602,3 +1602,83 @@ body.logged-in #nav-login, body.logged-in #nav-signup { display: none !important
 }
 
 .fav-btn.is-fav { background: #FFE0D1; color: var(--coral-dark); }
+
+/* ---------- Dark mode ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0E1A2E;
+  --paper-2: #14263F;
+  --white: #1A2E4A;
+  --ink: #EAF1FB;
+  --ink-soft: #C7D5E8;
+  --muted: #9FB0C6;
+  --line: #2A405F;
+  --cream-dark: #22374F;
+}
+
+:root[data-theme="dark"] body {
+  background-image: radial-gradient(rgba(234, 241, 251, 0.07) 1.2px, transparent 1.2px);
+}
+
+:root[data-theme="dark"] .dark-section,
+:root[data-theme="dark"] .footer,
+:root[data-theme="dark"] .topbar {
+  background: #0A1424;
+}
+
+:root[data-theme="dark"] .footer { color: #C7D5E8; }
+:root[data-theme="dark"] .topbar { color: #EAF1FB; }
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .section-tag,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .order-modal-card,
+:root[data-theme="dark"] .checkout-steps span,
+:root[data-theme="dark"] .catalog-tools select {
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] textarea:focus,
+:root[data-theme="dark"] select:focus {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.theme-toggle { margin-right: 8px; }
+
+/* ---------- Product compare ---------- */
+.compare-btn { margin-top: 8px; }
+
+.compare-btn.is-selected {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.compare-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  z-index: 120;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(920px, 94vw);
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.compare-bar[hidden] { display: none; }
+.compare-bar-names { font-family: var(--font-head); font-weight: 800; }
+.compare-bar-msg { color: var(--coral-dark); font-weight: 700; font-size: 0.88rem; }
+
+@media (max-width: 900px) {
+  .compare-bar { bottom: 84px; }
+}

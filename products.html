@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://proxylume.com/assets/og-image.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="assets/manifest.webmanifest" />
+  <script>(function(){try{var t=localStorage.getItem("pp_theme");if(!t)t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
   <link rel="stylesheet" href="css/style.css" />
   <script type="application/ld+json">
 {
@@ -655,6 +656,24 @@
       </div>
     </div>
   </footer>
+
+  <!-- ===================== COMPARE MODAL ===================== -->
+  <div class="order-overlay" id="compare-modal" hidden>
+    <div class="order-modal-card" role="dialog" aria-modal="true" aria-labelledby="compare-title" style="padding: 24px;">
+      <button type="button" class="order-close" id="compare-close" aria-label="Close">×</button>
+      <span class="section-tag" style="margin-bottom: 8px;">Compare</span>
+      <h3 id="compare-title" style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; margin-bottom: 14px;">Side by side</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Type</th><th>From price</th><th>Rating</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <p style="color: var(--muted); font-size: 0.88rem; margin-top: 12px;">From price is the smallest pack. Open any product to see all pack sizes.</p>
+    </div>
+  </div>
 
   <!-- ===================== ORDER MODAL ===================== -->
   <div class="order-overlay" id="order-modal" hidden>

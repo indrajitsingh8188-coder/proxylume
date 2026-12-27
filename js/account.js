@@ -84,7 +84,47 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else if (order.status === "fulfilled") {
         delivery = "Delivered, message us if keys are not shown";
       }
-      tr.appendChild(makeCell(delivery, "admin-key"));
+      const deliveryTd = makeCell("", "admin-key");
+      const deliveryText = document.createElement("span");
+      deliveryText.textContent = delivery;
+      deliveryTd.appendChild(deliveryText);
+      const hasKeys = !!(order.purchase && Array.isArray(order.purchase.products) && order.purchase.products.length && delivery);
+      if (hasKeys) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-ghost btn-sm";
+        copyBtn.style.margin = "8px 8px 0 0";
+        copyBtn.textContent = "Copy keys";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(delivery);
+            copyBtn.textContent = "Copied ✓";
+          } catch (e) {
+            copyBtn.textContent = "Copy failed";
+          }
+          setTimeout(() => { copyBtn.textContent = "Copy keys"; }, 2000);
+        });
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "btn btn-ghost btn-sm";
+        dlBtn.style.marginTop = "8px";
+        dlBtn.textContent = "Download .txt";
+        dlBtn.addEventListener("click", () => {
+          const blob = new Blob([delivery.split(" | ").join("\n")], { type: "text/plain" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "proxylume-keys-" + (order.id || "order") + ".txt";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+        deliveryTd.appendChild(document.createElement("br"));
+        deliveryTd.appendChild(copyBtn);
+        deliveryTd.appendChild(dlBtn);
+      }
+      tr.appendChild(deliveryTd);
       ordersBody.appendChild(tr);
     });
   } catch (e) {
@@ -122,7 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const btn = pwForm.querySelector("button[type='submit']");
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "Updating�";
+      btn.textContent = "Updating…";
       try {
         const resp = await fetch(`${window.PP_API_BASE || ""}/api/auth/change-password`, {
           method: "POST",
