@@ -98,6 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderPurchases(items) {
+    if (!purchasesBody) return;
     purchasesBody.innerHTML = "";
     if (!items.length) {
       emptyRow(purchasesBody, 5, "No API purchases yet. Orders paid by crypto will appear here after delivery.");
@@ -116,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderOperations(items) {
+    if (!operationsBody) return;
     operationsBody.innerHTML = "";
     if (!items.length) {
       emptyRow(operationsBody, 5, "No partner purse operations yet.");
@@ -741,7 +743,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const subnavLinks = document.querySelectorAll(".admin-subnav a");
-  if ("IntersectionObserver" in window && subnavLinks.length) {
+  if ("IntersectionObserver" in window && subnavLinks.length && (subnavLinks[0].getAttribute("href") || "").startsWith("#")) {
     const sectionIO = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {

@@ -50,7 +50,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom: 26px;">
         <div>
           <h1 style="font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">Reseller overview</h1>
-          <p style="color: var(--muted);">Deliver keys and manage orders here. Baaki tools neeche "More tools" me hain.</p>
+          <p style="color: var(--muted);">Deliver keys and manage orders here.</p>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:.9rem;"><input type="checkbox" id="admin-autorefresh" checked style="width:17px;height:17px;accent-color:var(--coral-dark);" /> Auto-refresh</label>
@@ -60,10 +60,14 @@
         </div>
       </div>
 
-      <nav class="admin-subnav" aria-label="Dashboard sections">
-        <a href="#admin-overview">Overview</a>
-        <a href="#admin-orders-section">Orders<span class="badge-count" id="nav-pending-count" style="display:none;"></span></a>
-        <a href="#more-tools" id="subnav-more">More tools</a>
+      <nav class="admin-subnav" aria-label="Admin pages">
+        <a href="admin.html" class="active">Overview</a>
+        <a href="admin-orders.html">Orders<span class="badge-count" id="nav-pending-count" style="display:none;"></span></a>
+        <a href="admin-purchases.html">Purchases</a>
+        <a href="admin-customers.html">Customers</a>
+        <a href="admin-messages.html">Messages</a>
+        <a href="admin-audit.html">Audit</a>
+        <a href="admin-system.html">System</a>
       </nav>
 
       <div class="quick-stats" id="admin-overview">
@@ -77,88 +81,10 @@
         <button type="button" class="btn btn-primary btn-sm" id="needs-delivery-btn">Review now</button>
       </div>
 
-      <details id="more-tools" class="admin-more">
-        <summary>More tools — system, partner API, customers, messages, audit</summary>
+      <div class="crypto-msg err" id="low-balance-warning" style="margin-bottom: 26px;"></div>
 
-      <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
-        <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">System status</h2>
-        <div class="order-invoice-line"><span class="k">Server</span><span class="v" id="sys-server">-</span></div>
-        <div class="order-invoice-line"><span class="k">API token</span><span class="v" id="sys-token">-</span></div>
-        <div class="order-invoice-line"><span class="k">Crypto wallets</span><span class="v" id="sys-wallets">-</span></div>
-        <div class="order-invoice-line"><span class="k">Telegram notifications</span><span class="v" id="sys-telegram">-</span></div>
-        <div class="order-invoice-line"><span class="k">Pending payments</span><span class="v" id="sys-pending">-</span></div>
-        <div class="order-invoice-line"><span class="k">Paid, awaiting delivery</span><span class="v" id="sys-paid">-</span></div>
-        <div class="order-invoice-line"><span class="k">Selling markup</span><span class="v" id="sys-markup">-</span></div>
-        <div style="margin-top:16px;">
-          <label for="admin-announcement-text" style="display:block;font-weight:700;margin-bottom:8px;">Top announcement bar</label>
-          <textarea id="admin-announcement-text" rows="2" style="width:100%;padding:11px 13px;border:2px solid var(--ink);border-radius:11px;font-family:var(--font-body);font-size:16px;"></textarea>
-          <label style="display:flex;gap:8px;align-items:center;margin:10px 0;"><input type="checkbox" id="admin-announcement-enabled" style="width:18px;height:18px;accent-color:var(--coral-dark);" /> Show announcement bar</label>
-          <button type="button" class="btn btn-primary btn-sm" id="admin-announcement-save">Save announcement</button>
-          <span id="announcement-msg" style="margin-left:10px;font-weight:700;"></span>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/products.html">Copy catalog link</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/login.html">Copy login link</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/status.html">Copy status page link</button>
-        </div>
-      </div>
-
-      <h2 id="admin-purchases" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Recent API purchases</h2>
-      <p style="color: var(--muted); margin-bottom: 18px;">Activation keys are shown here. Keep this page private.</p>
-      <div class="table-wrap" style="margin-bottom: 44px;">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Product</th><th>Key / proxy</th><th>Ends</th><th>Operation</th></tr>
-          </thead>
-          <tbody id="purchases-body"></tbody>
-        </table>
-      </div>
-
-      <h2 style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Partner purse operations</h2>
-      <p style="color: var(--muted); margin-bottom: 18px;">Purchases, transfers in and transfers out from the partner wallet.</p>
-      <div class="table-wrap" style="margin-bottom: 44px;">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Kind</th><th>Type</th><th>Amount</th><th>Status</th></tr>
-          </thead>
-          <tbody id="operations-body"></tbody>
-        </table>
-      </div>
-
-      <h2 id="admin-customers" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Customers</h2>
-      <p style="color: var(--muted); margin-bottom: 18px;">Accounts created on the site. Removing a customer ends their login sessions, their orders stay for records.</p>
-      <div class="table-wrap" style="margin-bottom: 44px;">
-        <table>
-          <thead>
-            <tr><th>Name</th><th>Email</th><th>Joined</th><th>Orders</th><th>Action</th></tr>
-          </thead>
-          <tbody id="users-body"></tbody>
-        </table>
-      </div>
-
-            <div class="crypto-msg err" id="low-balance-warning" style="margin-bottom: 26px;"></div>
-      <h2 id="admin-orders-section" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Crypto orders</h2>
+<h2 id="admin-orders-section" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Crypto orders</h2>
       <p style="color: var(--muted); margin-bottom: 18px;">Paid order: paste keys and click Mark delivered. Click any row to see details.</p>
-      <div class="orders-chips" id="orders-chips">
-        <button type="button" class="status-chip active" data-status="all">All<span class="chip-count"></span></button>
-        <button type="button" class="status-chip" data-status="pending_payment">Pending<span class="chip-count"></span></button>
-        <button type="button" class="status-chip" data-status="paid">Paid · needs delivery<span class="chip-count"></span></button>
-        <button type="button" class="status-chip" data-status="fulfilled">Fulfilled<span class="chip-count"></span></button>
-        <button type="button" class="status-chip" data-status="cancelled">Cancelled<span class="chip-count"></span></button>
-        <button type="button" class="status-chip" data-status="refunded">Refunded<span class="chip-count"></span></button>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-        <select id="orders-filter-status" aria-label="Filter orders by status" style="padding:10px 12px; border:2px solid var(--ink); border-radius:10px; font-weight:700;">
-          <option value="all">All statuses</option>
-          <option value="pending_payment">Pending payment</option>
-          <option value="paid">Paid, needs delivery</option>
-          <option value="fulfilled">Fulfilled</option>
-          <option value="cancelled">Cancelled</option>
-          <option value="refunded">Refunded</option>
-        </select>
-        <input type="text" id="orders-search" placeholder="Search order ID, product or customer" style="flex:1; min-width:220px; padding:10px 12px; border:2px solid var(--ink); border-radius:10px;" />
-        <button type="button" class="btn btn-ghost btn-sm" id="orders-export">Export CSV</button>
-      </div>
       <div class="table-wrap" style="margin-bottom: 44px;">
         <table>
           <thead>
@@ -168,28 +94,8 @@
         </table>
       </div>
 
-      <h2 id="admin-messages" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Contact messages</h2>
-      <p style="color: var(--muted); margin-bottom: 18px;">Messages from the contact form on the site.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Name</th><th>Email</th><th>Interest</th><th>Message</th></tr>
-          </thead>
-          <tbody id="contacts-body"></tbody>
-        </table>
-      </div>
+            <p style="margin-top: 16px;"><a href="admin-orders.html" class="btn btn-ghost btn-sm">Open full Orders page</a></p>
 
-      <h2 id="admin-audit" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; margin-top: 44px;">Audit log</h2>
-      <p style="color: var(--muted); margin-bottom: 18px;">Security relevant admin and account actions, newest first.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Action</th><th>Detail</th></tr>
-          </thead>
-          <tbody id="audit-body"></tbody>
-        </table>
-      </div>
-      </details>
     </section>
 
   </main>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System | Owner Dashboard</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesk:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+  <script>(function(){try{var t=localStorage.getItem("pp_theme");if(!t)t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="topbar">Owner dashboard. Private page, do not share this link with purchase keys on it.</div>
+
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo"><img src="assets/logo.svg" alt="ProxyLume logo" />Proxy<span class="logo-accent">Lume</span></a>
+      <div class="nav-cta">
+        <a href="products.html" class="btn btn-ghost btn-sm">Catalog</a>
+        <a href="index.html" class="btn btn-primary btn-sm">Site home</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 44px 0 80px;">
+
+    <!-- Password gate -->
+    <section id="admin-gate" style="max-width: 520px; margin: 30px auto;">
+      <div class="card" style="padding: 36px; box-shadow: 6px 6px 0 var(--ink);">
+        <span class="section-tag">Owner only</span>
+        <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">Reseller dashboard</h1>
+        <p style="color: var(--muted); margin-bottom: 22px;">Partner balance, API purchases with activation keys, purse operations and 30 day analytics. The password is the `ADMIN_PASSWORD` value from `server/.env`.</p>
+        <form class="contact-form" id="admin-form">
+          <div class="form-group">
+            <label for="admin-password">Admin password</label>
+            <input type="password" id="admin-password" autocomplete="current-password" placeholder="Your admin password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Unlock dashboard</button>
+        </form>
+        <div class="crypto-msg" id="admin-msg"></div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="admin-dashboard" hidden>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom: 26px;">
+        <div>
+          <h1 style="font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">System</h1>
+          <p style="color: var(--muted);">Server status, announcement bar and quick links.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:.9rem;"><input type="checkbox" id="admin-autorefresh" checked style="width:17px;height:17px;accent-color:var(--coral-dark);" /> Auto-refresh</label>
+          <span id="admin-last-refresh" style="color:var(--muted);font-size:.85rem;"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="admin-refresh">Refresh data</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="admin-logout">Lock</button>
+        </div>
+      </div>
+
+      <nav class="admin-subnav" aria-label="Admin pages">
+        <a href="admin.html">Overview</a>
+        <a href="admin-orders.html">Orders<span class="badge-count" id="nav-pending-count" style="display:none;"></span></a>
+        <a href="admin-purchases.html">Purchases</a>
+        <a href="admin-customers.html">Customers</a>
+        <a href="admin-messages.html">Messages</a>
+        <a href="admin-audit.html">Audit</a>
+        <a href="admin-system.html" class="active">System</a>
+      </nav>
+
+      <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
+        <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">System status</h2>
+        <div class="order-invoice-line"><span class="k">Server</span><span class="v" id="sys-server">-</span></div>
+        <div class="order-invoice-line"><span class="k">API token</span><span class="v" id="sys-token">-</span></div>
+        <div class="order-invoice-line"><span class="k">Crypto wallets</span><span class="v" id="sys-wallets">-</span></div>
+        <div class="order-invoice-line"><span class="k">Telegram notifications</span><span class="v" id="sys-telegram">-</span></div>
+        <div class="order-invoice-line"><span class="k">Pending payments</span><span class="v" id="sys-pending">-</span></div>
+        <div class="order-invoice-line"><span class="k">Paid, awaiting delivery</span><span class="v" id="sys-paid">-</span></div>
+        <div class="order-invoice-line"><span class="k">Selling markup</span><span class="v" id="sys-markup">-</span></div>
+        <div style="margin-top:16px;">
+          <label for="admin-announcement-text" style="display:block;font-weight:700;margin-bottom:8px;">Top announcement bar</label>
+          <textarea id="admin-announcement-text" rows="2" style="width:100%;padding:11px 13px;border:2px solid var(--ink);border-radius:11px;font-family:var(--font-body);font-size:16px;"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;margin:10px 0;"><input type="checkbox" id="admin-announcement-enabled" style="width:18px;height:18px;accent-color:var(--coral-dark);" /> Show announcement bar</label>
+          <button type="button" class="btn btn-primary btn-sm" id="admin-announcement-save">Save announcement</button>
+          <span id="announcement-msg" style="margin-left:10px;font-weight:700;"></span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/products.html">Copy catalog link</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/login.html">Copy login link</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/status.html">Copy status page link</button>
+        </div>
+      </div>
+
+          </section>
+
+  </main>
+
+  <div id="admin-loading" class="admin-loading" hidden><span class="admin-spinner"></span><span>Loading dashboard…</span></div>
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
