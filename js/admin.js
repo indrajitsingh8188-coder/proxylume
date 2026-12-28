@@ -192,8 +192,11 @@ document.addEventListener("DOMContentLoaded", () => {
       tr.appendChild(makeCell(`$${Number(order.usdAmount || 0).toFixed(2)} (${cryptoAmt})`, "price-cell"));
       const status = order.status || "-";
       const statusTd = makeCell(status, "strong");
-      if (status === "paid") statusTd.style.color = "#E8531F";
-      if (status === "fulfilled") statusTd.style.color = "#0B7A6F";
+      const pill = document.createElement("span");
+      pill.className = "status-pill status-" + status;
+      pill.textContent = status;
+      statusTd.textContent = "";
+      statusTd.appendChild(pill);
       tr.appendChild(statusTd);
       if (status === "paid") tr.classList.add("row-needs-delivery");
 
@@ -939,7 +942,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try { localStorage.setItem("pp_theme", darkMode ? "dark" : "light"); } catch (e) {}
     paintAdminThemeBtn();
   });
-  const adminNavCta = document.querySelector(".nav-cta");
+  const adminNavCta = document.querySelector(".admin-side-foot") || document.querySelector(".nav-cta");
   if (adminNavCta) adminNavCta.insertBefore(themeBtn, adminNavCta.firstChild);
 
   // Auto unlock when this tab already unlocked earlier
