@@ -2445,3 +2445,7 @@ tr.row-needs-delivery td:first-child { box-shadow: inset 4px 0 0 var(--coral); }
   border-color: var(--d-border);
   box-shadow: 0 16px 36px rgba(2, 6, 17, 0.45);
 }
+
+/* ---------- Admin: tighter top spacing + scroll landing ---------- */
+main:has(#admin-dashboard) { padding-top: 24px !important; }
+#admin-dashboard > * { scroll-margin-top: 120px; }

@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const contactsBody = document.getElementById("contacts-body");
 
   let allOrders = [];
+  let initialScrollDone = false;
   let allUsers = [];
   let customerSearch = "";
   let allAudit = [];
@@ -693,6 +694,16 @@ document.addEventListener("DOMContentLoaded", () => {
     setLoading(false);
     gate.hidden = true;
     dashboard.hidden = false;
+    if (!initialScrollDone) {
+      initialScrollDone = true;
+      requestAnimationFrame(() => {
+        let el = document.querySelector("#admin-dashboard > .admin-subnav")?.nextElementSibling;
+        while (el && (el.offsetParent === null || el.getBoundingClientRect().height === 0)) {
+          el = el.nextElementSibling;
+        }
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   function lock(message, kind) {
