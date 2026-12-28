@@ -10,7 +10,11 @@
    ALLOWED_ORIGINS environment variable.
    ============================================================ */
 
-window.PP_API_BASE = "https://proxylume.onrender.com";
+// Localhost uses the local backend on the same origin; everywhere
+// else (Vercel production) the Render backend is used.
+window.PP_API_BASE = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+  ? ""
+  : "https://proxylume.onrender.com";
 
 // Centralized site settings. Change them here only.
 window.PP_MARKUP = 1.15; // selling price = wholesale cost x markup

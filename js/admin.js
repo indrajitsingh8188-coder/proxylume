@@ -148,6 +148,13 @@ document.addEventListener("DOMContentLoaded", () => {
       pendingBadge.textContent = pending ? String(pending) : "";
       pendingBadge.style.display = pending ? "" : "none";
     }
+    const banner = document.getElementById("needs-delivery-banner");
+    if (banner) {
+      const n = allOrders.filter((o) => o.status === "paid").length;
+      banner.hidden = n === 0;
+      const bt = document.getElementById("needs-delivery-text");
+      if (bt) bt.textContent = n === 1 ? "1 order needs keys delivery" : n + " orders need keys delivery";
+    }
     const q = orderSearch.trim().toLowerCase();
     const filtered = allOrders.filter((o) => {
       if (orderFilterStatus !== "all" && o.status !== orderFilterStatus) return false;
@@ -173,6 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (status === "paid") statusTd.style.color = "#E8531F";
       if (status === "fulfilled") statusTd.style.color = "#0B7A6F";
       tr.appendChild(statusTd);
+      if (status === "paid") tr.classList.add("row-needs-delivery");
 
       const deliveryTd = document.createElement("td");
       if (order.purchase && Array.isArray(order.purchase.products) && order.purchase.products.length) {
@@ -478,42 +486,6 @@ document.addEventListener("DOMContentLoaded", () => {
     set("qs-customers", String((usersItems || []).length));
   }
 
-  function renderChart(ordersItems) {
-    const wrap = document.getElementById("orders-chart");
-    if (!wrap) return;
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      days.push({ date: d, label: d.toLocaleDateString(undefined, { weekday: "narrow" }), count: 0 });
-    }
-    ordersItems.forEach((o) => {
-      if (!o.createdAt) return;
-      const hit = days.find((x) => x.date.toDateString() === new Date(o.createdAt).toDateString());
-      if (hit) hit.count++;
-    });
-    const max = Math.max(...days.map((d) => d.count), 1);
-    wrap.innerHTML = "";
-    days.forEach((d) => {
-      const col = document.createElement("div");
-      col.className = "chart-col";
-      const count = document.createElement("span");
-      count.className = "chart-count";
-      count.textContent = d.count;
-      const bar = document.createElement("div");
-      bar.className = "chart-bar";
-      bar.style.height = Math.max(4, Math.round((d.count / max) * 100)) + "%";
-      bar.title = d.date.toDateString() + ": " + d.count + " orders";
-      const lbl = document.createElement("span");
-      lbl.className = "chart-lbl";
-      lbl.textContent = d.label;
-      col.appendChild(count);
-      col.appendChild(bar);
-      col.appendChild(lbl);
-      wrap.appendChild(col);
-    });
-  }
-
   async function loadAll() {
     setLoading(true);
     const now = new Date();
@@ -557,10 +529,10 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => toast("Kuch sections load nahi hue — Refresh dabao.", "err"), 60);
     }
 
-    balanceEl.textContent = money(balance.partnerBalance);
-    purchasesCountEl.textContent = analytics.purchases ?? "-";
-    spentEl.textContent = money(analytics.spent);
-    transfersEl.textContent = `${money(analytics.transfersIn)} / ${money(analytics.transfersOut)}`;
+    if (balanceEl && settled[0].status === "fulfilled") balanceEl.textContent = money(balance.partnerBalance);
+    if (purchasesCountEl) purchasesCountEl.textContent = analytics.purchases ?? "-";
+    if (spentEl) spentEl.textContent = money(analytics.spent);
+    if (transfersEl) transfersEl.textContent = `${money(analytics.transfersIn)} / ${money(analytics.transfersOut)}`;
 
     renderPurchases(purchases.items || purchases.purchases || []);
     renderOperations(operations.items || operations.operations || []);
@@ -568,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderUsers(users.items || []);
     renderContacts(contacts.items || []);
     renderAudit(audit.items || []);
-    renderStatus(status, balance.partnerBalance);
+    renderStatus(status, settled[0].status === "fulfilled" ? balance.partnerBalance : 999);
 
     try {
       const ann = await fetchJson("/api/announcement");
@@ -581,7 +553,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderQuickStats(orders.items || [], users.items || []);
-    renderChart(orders.items || []);
     const lr = document.getElementById("admin-last-refresh");
     if (lr) lr.textContent = "Last refreshed " + new Date().toLocaleTimeString();
     setLoading(false);
@@ -748,6 +719,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const needsBtn = document.getElementById("needs-delivery-btn");
+  if (needsBtn) {
+    needsBtn.addEventListener("click", () => {
+      orderFilterStatus = "paid";
+      const sel = document.getElementById("orders-filter-status");
+      if (sel) sel.value = "paid";
+      renderOrders(allOrders);
+      document.getElementById("admin-orders-section")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  const subnavMore = document.getElementById("subnav-more");
+  const moreTools = document.getElementById("more-tools");
+  if (subnavMore && moreTools) {
+    subnavMore.addEventListener("click", () => { moreTools.open = true; });
+  }
+
+  if (autoRefreshToggle && autoRefreshToggle.checked) {
+    autoRefreshToggle.dispatchEvent(new Event("change"));
+  }
+
   const subnavLinks = document.querySelectorAll(".admin-subnav a");
   if ("IntersectionObserver" in window && subnavLinks.length) {
     const sectionIO = new IntersectionObserver((entries) => {
@@ -757,7 +749,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    ["admin-overview", "admin-purchases", "admin-orders-section", "admin-customers", "admin-messages", "admin-audit"].forEach((id) => {
+    ["admin-overview", "admin-orders-section", "more-tools"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) sectionIO.observe(el);
     });

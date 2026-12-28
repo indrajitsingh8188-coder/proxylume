@@ -50,10 +50,10 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom: 26px;">
         <div>
           <h1 style="font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">Reseller overview</h1>
-          <p style="color: var(--muted);">Live from the partner API. Analytics window: last 30 days.</p>
+          <p style="color: var(--muted);">Deliver keys and manage orders here. Baaki tools neeche "More tools" me hain.</p>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:.9rem;"><input type="checkbox" id="admin-autorefresh" style="width:17px;height:17px;accent-color:var(--coral-dark);" /> Auto-refresh</label>
+          <label style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:.9rem;"><input type="checkbox" id="admin-autorefresh" checked style="width:17px;height:17px;accent-color:var(--coral-dark);" /> Auto-refresh</label>
           <span id="admin-last-refresh" style="color:var(--muted);font-size:.85rem;"></span>
           <button type="button" class="btn btn-ghost btn-sm" id="admin-refresh">Refresh data</button>
           <button type="button" class="btn btn-ghost btn-sm" id="admin-logout">Lock</button>
@@ -63,42 +63,22 @@
       <nav class="admin-subnav" aria-label="Dashboard sections">
         <a href="#admin-overview">Overview</a>
         <a href="#admin-orders-section">Orders<span class="badge-count" id="nav-pending-count" style="display:none;"></span></a>
-        <a href="#admin-purchases">Purchases</a>
-        <a href="#admin-customers">Customers</a>
-        <a href="#admin-messages">Messages</a>
-        <a href="#admin-audit">Audit</a>
+        <a href="#more-tools" id="subnav-more">More tools</a>
       </nav>
 
-      <div class="stats-grid" id="admin-overview" style="margin-bottom: 20px;">
-        <div class="stat-item">
-          <div class="stat-num" id="stat-balance">-</div>
-          <div class="stat-lbl">Partner balance</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num" id="stat-purchases">-</div>
-          <div class="stat-lbl">Purchases, last 30 days</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num" id="stat-spent">-</div>
-          <div class="stat-lbl">Spent, last 30 days</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num" id="stat-transfers" style="font-size: clamp(1.2rem, 2.5vw, 1.7rem);">-</div>
-          <div class="stat-lbl">Transfers in / out, 30 days</div>
-        </div>
+      <div class="quick-stats" id="admin-overview">
+        <div class="qs-card"><div class="qs-num" id="stat-balance">-</div><div class="qs-lbl">Partner balance</div></div>
+        <div class="qs-card"><div class="qs-num" id="qs-revenue">-</div><div class="qs-lbl">Revenue (paid + done)</div></div>
+        <div class="qs-card qs-pending-card"><div class="qs-num" id="qs-pending">-</div><div class="qs-lbl">Keys delivery pending</div></div>
       </div>
 
-      <div class="quick-stats">
-        <div class="qs-card"><div class="qs-num" id="qs-revenue">-</div><div class="qs-lbl">Revenue (paid + fulfilled)</div></div>
-        <div class="qs-card"><div class="qs-num" id="qs-today">-</div><div class="qs-lbl">Orders today</div></div>
-        <div class="qs-card"><div class="qs-num" id="qs-pending">-</div><div class="qs-lbl">Paid, awaiting delivery</div></div>
-        <div class="qs-card"><div class="qs-num" id="qs-customers">-</div><div class="qs-lbl">Customers</div></div>
+      <div id="needs-delivery-banner" class="needs-delivery-banner" hidden>
+        <span id="needs-delivery-text">Orders waiting for keys</span>
+        <button type="button" class="btn btn-primary btn-sm" id="needs-delivery-btn">Review now</button>
       </div>
 
-      <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
-        <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">Orders — last 7 days</h2>
-        <div id="orders-chart" class="chart-bars"></div>
-      </div>
+      <details id="more-tools" class="admin-more">
+        <summary>More tools — system, partner API, customers, messages, audit</summary>
 
       <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
         <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">System status</h2>
@@ -122,7 +102,6 @@
           <button type="button" class="btn btn-ghost btn-sm" data-copy-link="/status.html">Copy status page link</button>
         </div>
       </div>
-      <div class="crypto-msg err" id="low-balance-warning" style="margin-bottom: 26px;"></div>
 
       <h2 id="admin-purchases" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Recent API purchases</h2>
       <p style="color: var(--muted); margin-bottom: 18px;">Activation keys are shown here. Keep this page private.</p>
@@ -157,8 +136,9 @@
         </table>
       </div>
 
+            <div class="crypto-msg err" id="low-balance-warning" style="margin-bottom: 26px;"></div>
       <h2 id="admin-orders-section" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">Crypto orders</h2>
-      <p style="color: var(--muted); margin-bottom: 18px;">Orders from the site checkout. Status "paid" means the money arrived and you still need to deliver. "fulfilled" means the keys were delivered automatically.</p>
+      <p style="color: var(--muted); margin-bottom: 18px;">Paid order: paste keys and click Mark delivered. Click any row to see details.</p>
       <div class="orders-chips" id="orders-chips">
         <button type="button" class="status-chip active" data-status="all">All<span class="chip-count"></span></button>
         <button type="button" class="status-chip" data-status="pending_payment">Pending<span class="chip-count"></span></button>
@@ -209,6 +189,7 @@
           <tbody id="audit-body"></tbody>
         </table>
       </div>
+      </details>
     </section>
 
   </main>
