@@ -604,7 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const contacts = val(7, { items: [] });
     const audit = val(8, { items: [] });
     if (failures > 0) {
-      setTimeout(() => toast("Kuch sections load nahi hue — Refresh dabao.", "err"), 60);
+      setTimeout(() => toast("Kuch sections load nahi hue. Refresh dabao.", "err"), 60);
     }
 
     if (balanceEl && settled[0].status === "fulfilled") balanceEl.textContent = money(balance.partnerBalance);
