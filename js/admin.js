@@ -15,6 +15,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const msgEl = document.getElementById("admin-msg");
   const refreshBtn = document.getElementById("admin-refresh");
   const logoutBtn = document.getElementById("admin-logout");
+  const loadingEl = document.getElementById("admin-loading");
+  const toastEl = document.getElementById("admin-toast");
+  let toastTimer = null;
+
+  function toast(message, kind) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.className = "admin-toast show" + (kind === "err" ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = "admin-toast"; }, 3500);
+  }
+
+  function setLoading(on) {
+    if (loadingEl) loadingEl.hidden = !on;
+    if (refreshBtn) refreshBtn.classList.toggle("refreshing", on);
+  }
 
   const balanceEl = document.getElementById("stat-balance");
   const purchasesCountEl = document.getElementById("stat-purchases");
@@ -119,6 +135,19 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderOrders(items) {
     if (!ordersBody) return;
     allOrders = items || [];
+    document.querySelectorAll(".status-chip").forEach((chip) => {
+      const st = chip.dataset.status;
+      const n = st === "all" ? allOrders.length : allOrders.filter((o) => o.status === st).length;
+      const countEl = chip.querySelector(".chip-count");
+      if (countEl) countEl.textContent = "(" + n + ")";
+      chip.classList.toggle("active", st === orderFilterStatus);
+    });
+    const pendingBadge = document.getElementById("nav-pending-count");
+    if (pendingBadge) {
+      const pending = allOrders.filter((o) => o.status === "paid").length;
+      pendingBadge.textContent = pending ? String(pending) : "";
+      pendingBadge.style.display = pending ? "" : "none";
+    }
     const q = orderSearch.trim().toLowerCase();
     const filtered = allOrders.filter((o) => {
       if (orderFilterStatus !== "all" && o.status !== orderFilterStatus) return false;
@@ -151,8 +180,28 @@ document.addEventListener("DOMContentLoaded", () => {
           .map((p) => (typeof p === "string" ? p : p.key || p.proxy || ""))
           .filter(Boolean)
           .join(" | ");
-        deliveryTd.textContent = text || "-";
+        const keySpan = document.createElement("span");
+        keySpan.textContent = text || "-";
+        deliveryTd.appendChild(keySpan);
         deliveryTd.className = "admin-key";
+        if (text) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn-ghost btn-sm";
+          copyBtn.style.marginLeft = "8px";
+          copyBtn.textContent = "Copy keys";
+          copyBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            try {
+              await navigator.clipboard.writeText(text.split(" | ").join("\n"));
+              copyBtn.textContent = "Copied ✓";
+            } catch (err) {
+              copyBtn.textContent = "Copy failed";
+            }
+            setTimeout(() => { copyBtn.textContent = "Copy keys"; }, 1800);
+          });
+          deliveryTd.appendChild(copyBtn);
+        }
       } else if (status === "paid") {
         // Manual drop: paste the keys here, customer sees them on the status page.
         const inp = document.createElement("input");
@@ -183,6 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if (!resp.ok) throw new Error("failed");
             await loadAll();
+            toast("Delivered ✓ Keys are live in the customer account.", "ok");
           } catch (e) {
             btn.disabled = false;
             btn.textContent = "Failed, retry";
@@ -211,6 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if (!resp.ok) throw new Error("failed");
             await loadAll();
+            toast("Order cancelled.", "ok");
           } catch (e) {
             cancelBtn.disabled = false;
             cancelBtn.textContent = "Failed, retry";
@@ -243,6 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if (!resp.ok) throw new Error("failed");
             await loadAll();
+            toast("Marked as refunded.", "ok");
           } catch (e) {
             refundBtn.disabled = false;
             refundBtn.textContent = "Failed, retry";
@@ -253,6 +305,55 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       tr.appendChild(deliveryTd);
       ordersBody.appendChild(tr);
+
+      const detailTr = document.createElement("tr");
+      detailTr.className = "order-detail-row";
+      detailTr.hidden = true;
+      const detailTd = document.createElement("td");
+      detailTd.colSpan = 7;
+      [
+        "Order ID: " + (order.id || "-"),
+        "Customer: " + (order.customerContact || "-"),
+        "TxID: " + (order.txid || "-"),
+        "Amount: $" + Number(order.usdAmount || 0).toFixed(2) + " (" + Number(order.cryptoAmount || 0) + " " + (order.currency || "") + ")",
+        "Created: " + fmtDate(order.createdAt),
+        "Status: " + status,
+      ].forEach((line, i) => {
+        if (i) detailTd.appendChild(document.createElement("br"));
+        const s = document.createElement("span");
+        s.textContent = line;
+        detailTd.appendChild(s);
+      });
+      const detailKeys = order.purchase && Array.isArray(order.purchase.products)
+        ? order.purchase.products.map((p) => (typeof p === "string" ? p : p.key || p.proxy || "")).filter(Boolean).join("\n")
+        : "";
+      if (detailKeys) {
+        detailTd.appendChild(document.createElement("br"));
+        const kb = document.createElement("button");
+        kb.type = "button";
+        kb.className = "btn btn-ghost btn-sm";
+        kb.style.marginTop = "8px";
+        kb.textContent = "Copy keys";
+        kb.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(detailKeys);
+            kb.textContent = "Copied ✓";
+          } catch (e) {
+            kb.textContent = "Copy failed";
+          }
+          setTimeout(() => { kb.textContent = "Copy keys"; }, 1800);
+        });
+        detailTd.appendChild(kb);
+      }
+      detailTr.appendChild(detailTd);
+      ordersBody.appendChild(detailTr);
+      tr.classList.add("order-row-clickable");
+      tr.title = "Click for order details";
+      tr.addEventListener("click", (e) => {
+        if (e.target.closest("button, input, select, textarea, a")) return;
+        detailTr.hidden = !detailTr.hidden;
+        if (!detailTr.hidden) detailTr.classList.add("open");
+      });
     });
   }
 
@@ -289,6 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           if (!resp.ok) throw new Error("failed");
           await loadAll();
+          toast("Customer removed.", "ok");
         } catch (e) {
           btn.disabled = false;
           btn.textContent = "Failed, retry";
@@ -363,24 +465,97 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function renderQuickStats(ordersItems, usersItems) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const revenue = ordersItems
+      .filter((o) => o.status === "paid" || o.status === "fulfilled")
+      .reduce((sum, o) => sum + Number(o.usdAmount || 0), 0);
+    const today = new Date().toDateString();
+    const todayCount = ordersItems.filter((o) => o.createdAt && new Date(o.createdAt).toDateString() === today).length;
+    set("qs-revenue", money(revenue));
+    set("qs-today", String(todayCount));
+    set("qs-pending", String(ordersItems.filter((o) => o.status === "paid").length));
+    set("qs-customers", String((usersItems || []).length));
+  }
+
+  function renderChart(ordersItems) {
+    const wrap = document.getElementById("orders-chart");
+    if (!wrap) return;
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      days.push({ date: d, label: d.toLocaleDateString(undefined, { weekday: "narrow" }), count: 0 });
+    }
+    ordersItems.forEach((o) => {
+      if (!o.createdAt) return;
+      const hit = days.find((x) => x.date.toDateString() === new Date(o.createdAt).toDateString());
+      if (hit) hit.count++;
+    });
+    const max = Math.max(...days.map((d) => d.count), 1);
+    wrap.innerHTML = "";
+    days.forEach((d) => {
+      const col = document.createElement("div");
+      col.className = "chart-col";
+      const count = document.createElement("span");
+      count.className = "chart-count";
+      count.textContent = d.count;
+      const bar = document.createElement("div");
+      bar.className = "chart-bar";
+      bar.style.height = Math.max(4, Math.round((d.count / max) * 100)) + "%";
+      bar.title = d.date.toDateString() + ": " + d.count + " orders";
+      const lbl = document.createElement("span");
+      lbl.className = "chart-lbl";
+      lbl.textContent = d.label;
+      col.appendChild(count);
+      col.appendChild(bar);
+      col.appendChild(lbl);
+      wrap.appendChild(col);
+    });
+  }
+
   async function loadAll() {
+    setLoading(true);
     const now = new Date();
     const from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const analyticsQuery =
       `?from=${encodeURIComponent(from.toISOString())}` +
       `&to=${encodeURIComponent(now.toISOString())}`;
 
-    const [balance, analytics, purchases, operations, orders, status, users, contacts, audit] = await Promise.all([
-      fetchJson("/api/balance"),
-      fetchJson("/api/analytics" + analyticsQuery),
-      fetchJson("/api/purchases?limit=20&offset=0"),
-      fetchJson("/api/operations?limit=20&offset=0"),
-      fetchJson("/api/orders"),
-      fetchJson("/api/admin/status"),
-      fetchJson("/api/admin/users"),
-      fetchJson("/api/admin/contacts"),
-      fetchJson("/api/admin/audit"),
+    const timed = (path) => Promise.race([
+      fetchJson(path),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 6000)),
     ]);
+    const settled = await Promise.allSettled([
+      timed("/api/balance"),
+      timed("/api/analytics" + analyticsQuery),
+      timed("/api/purchases?limit=20&offset=0"),
+      timed("/api/operations?limit=20&offset=0"),
+      timed("/api/orders"),
+      timed("/api/admin/status"),
+      timed("/api/admin/users"),
+      timed("/api/admin/contacts"),
+      timed("/api/admin/audit"),
+    ]);
+    const authFail = settled.find((r) => r.status === "rejected" && r.reason && r.reason.status === 401);
+    if (authFail) throw authFail.reason;
+    const failures = settled.filter((r) => r.status === "rejected").length;
+    if (failures === settled.length) {
+      throw new Error("Could not load the dashboard. Is the backend running at this origin?");
+    }
+    const val = (i, fallback) => (settled[i].status === "fulfilled" ? settled[i].value : fallback);
+    const balance = val(0, {});
+    const analytics = val(1, {});
+    const purchases = val(2, { items: [] });
+    const operations = val(3, { items: [] });
+    const orders = val(4, { items: [] });
+    const status = val(5, {});
+    const users = val(6, { items: [] });
+    const contacts = val(7, { items: [] });
+    const audit = val(8, { items: [] });
+    if (failures > 0) {
+      setTimeout(() => toast("Kuch sections load nahi hue — Refresh dabao.", "err"), 60);
+    }
 
     balanceEl.textContent = money(balance.partnerBalance);
     purchasesCountEl.textContent = analytics.purchases ?? "-";
@@ -405,11 +580,17 @@ document.addEventListener("DOMContentLoaded", () => {
       // Announcement editor is optional, dashboard data above already loaded.
     }
 
+    renderQuickStats(orders.items || [], users.items || []);
+    renderChart(orders.items || []);
+    const lr = document.getElementById("admin-last-refresh");
+    if (lr) lr.textContent = "Last refreshed " + new Date().toLocaleTimeString();
+    setLoading(false);
     gate.hidden = true;
     dashboard.hidden = false;
   }
 
   function lock(message, kind) {
+    setLoading(false);
     sessionStorage.removeItem(STORAGE_KEY);
     dashboard.hidden = true;
     gate.hidden = false;
@@ -423,6 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await loadAll();
       setGateMessage("", "");
     } catch (e) {
+      setLoading(false);
       dashboard.hidden = true;
       gate.hidden = false;
       if (e.status === 401) {
@@ -448,7 +630,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   refreshBtn.addEventListener("click", () => {
-    tryUnlock().catch(() => {});
+    tryUnlock().then(() => {
+      if (!dashboard.hidden) toast("Dashboard refreshed ✓", "ok");
+    }).catch(() => {});
   });
 
   logoutBtn.addEventListener("click", () => {
@@ -536,6 +720,73 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  /* ---------- Smooth dashboard: chips, auto-refresh, subnav, theme ---------- */
+  document.querySelectorAll(".status-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      orderFilterStatus = chip.dataset.status || "all";
+      const sel = document.getElementById("orders-filter-status");
+      if (sel) sel.value = orderFilterStatus;
+      renderOrders(allOrders);
+    });
+  });
+
+  const autoRefreshToggle = document.getElementById("admin-autorefresh");
+  let autoRefreshTimer = null;
+  if (autoRefreshToggle) {
+    autoRefreshToggle.addEventListener("change", () => {
+      if (autoRefreshToggle.checked) {
+        toast("Auto-refresh on (every 30s)", "ok");
+        autoRefreshTimer = setInterval(() => {
+          if (!document.hidden && !dashboard.hidden) tryUnlock().catch(() => {});
+        }, 30000);
+      } else {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+        toast("Auto-refresh off", "info");
+      }
+    });
+  }
+
+  const subnavLinks = document.querySelectorAll(".admin-subnav a");
+  if ("IntersectionObserver" in window && subnavLinks.length) {
+    const sectionIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          subnavLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    ["admin-overview", "admin-purchases", "admin-orders-section", "admin-customers", "admin-messages", "admin-audit"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) sectionIO.observe(el);
+    });
+  }
+
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.id = "theme-toggle";
+  themeBtn.className = "btn btn-ghost btn-sm theme-toggle";
+  function paintAdminThemeBtn() {
+    const darkMode = document.documentElement.getAttribute("data-theme") === "dark";
+    const compact = window.matchMedia("(max-width: 640px)").matches;
+    themeBtn.textContent = compact ? (darkMode ? "☀" : "☾") : darkMode ? "☀ Light" : "☾ Dark";
+    themeBtn.setAttribute("aria-pressed", darkMode ? "true" : "false");
+    themeBtn.setAttribute("aria-label", darkMode ? "Switch to light mode" : "Switch to dark mode");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", darkMode ? "#0B1220" : "#182A46");
+  }
+  paintAdminThemeBtn();
+  window.addEventListener("resize", paintAdminThemeBtn);
+  themeBtn.addEventListener("click", () => {
+    const darkMode = document.documentElement.getAttribute("data-theme") !== "dark";
+    if (darkMode) document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("pp_theme", darkMode ? "dark" : "light"); } catch (e) {}
+    paintAdminThemeBtn();
+  });
+  const adminNavCta = document.querySelector(".nav-cta");
+  if (adminNavCta) adminNavCta.insertBefore(themeBtn, adminNavCta.firstChild);
 
   // Auto unlock when this tab already unlocked earlier
   if (sessionStorage.getItem(STORAGE_KEY)) {
