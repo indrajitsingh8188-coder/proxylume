@@ -61,6 +61,7 @@
       </div>
 
       <nav class="admin-subnav" aria-label="Admin pages">
+        <span class="admin-menu-label">Admin pages</span>
         <a href="admin.html">Overview</a>
         <a href="admin-orders.html">Orders<span class="badge-count" id="nav-pending-count" style="display:none;"></span></a>
         <a href="admin-purchases.html">Purchases</a>
@@ -72,6 +73,7 @@
 
 <h2 id="admin-audit" style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; margin-top: 44px;">Audit log</h2>
       <p style="color: var(--muted); margin-bottom: 18px;">Security relevant admin and account actions, newest first.</p>
+      <div style="margin-bottom:16px;"><input type="text" id="audit-search" placeholder="Search action or detail" aria-label="Search audit log" style="width:100%; max-width:420px; padding:10px 12px; border:2px solid var(--ink); border-radius:10px; font-family:var(--font-body); font-size:16px;" /></div>
       <div class="table-wrap">
         <table>
           <thead>

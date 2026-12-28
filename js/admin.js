@@ -43,11 +43,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const contactsBody = document.getElementById("contacts-body");
 
   let allOrders = [];
+  let allUsers = [];
+  let customerSearch = "";
+  let allAudit = [];
+  let auditSearch = "";
   let orderFilterStatus = "all";
   let orderSearch = "";
 
   const STORAGE_KEY = "proxylum_admin_pw";
   const API_BASE = window.PP_API_BASE || "";
+
+  // Already unlocked in this tab: show the dashboard shell instantly
+  // instead of flashing the login gate while data loads.
+  if (sessionStorage.getItem(STORAGE_KEY)) {
+    gate.hidden = true;
+    dashboard.hidden = false;
+    setLoading(true);
+  }
 
   function setGateMessage(text, kind) {
     msgEl.textContent = text;
@@ -369,12 +381,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderUsers(items) {
     if (!usersBody) return;
+    allUsers = items || [];
+    const cq = customerSearch.trim().toLowerCase();
+    const filteredUsers = cq
+      ? allUsers.filter((u) => `${u.name || ""} ${u.email || ""}`.toLowerCase().includes(cq))
+      : allUsers;
     usersBody.innerHTML = "";
-    if (!items.length) {
-      emptyRow(usersBody, 5, "No customer accounts yet. They appear here after signup on the site.");
+    if (!filteredUsers.length) {
+      emptyRow(usersBody, 5, cq ? "No customers match your search." : "No customer accounts yet. They appear here after signup on the site.");
       return;
     }
-    items.forEach((user) => {
+    filteredUsers.forEach((user) => {
       const tr = document.createElement("tr");
       tr.appendChild(makeCell(user.name || "-", "strong"));
       tr.appendChild(makeCell(user.email || "-", "admin-key"));
@@ -461,12 +478,17 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderAudit(items) {
     const tbody = document.getElementById("audit-body");
     if (!tbody) return;
+    allAudit = items || [];
+    const aq = auditSearch.trim().toLowerCase();
+    const filteredAudit = aq
+      ? allAudit.filter((i) => `${i.action || ""} ${i.detail || ""}`.toLowerCase().includes(aq))
+      : allAudit;
     tbody.innerHTML = "";
-    if (!items.length) {
-      emptyRow(tbody, 3, "No audit events yet.");
+    if (!filteredAudit.length) {
+      emptyRow(tbody, 3, aq ? "No audit events match your search." : "No audit events yet.");
       return;
     }
-    items.forEach((item) => {
+    filteredAudit.forEach((item) => {
       const tr = document.createElement("tr");
       tr.appendChild(makeCell(fmtDate(item.at)));
       tr.appendChild(makeCell(item.action || "-", "strong"));
@@ -564,6 +586,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function renderTopCustomers(usersItems) {
+    const box = document.getElementById("top-customers");
+    if (!box) return;
+    const top = [...(usersItems || [])]
+      .sort((a, b) => Number(b.ordersCount || 0) - Number(a.ordersCount || 0))
+      .slice(0, 5);
+    box.innerHTML = "";
+    if (!top.length) {
+      const p = document.createElement("p");
+      p.style.color = "var(--muted)";
+      p.textContent = "No customers yet.";
+      box.appendChild(p);
+      return;
+    }
+    top.forEach((u) => {
+      const row = document.createElement("div");
+      row.className = "order-invoice-line";
+      const k = document.createElement("span");
+      k.className = "k";
+      k.textContent = u.name || u.email || "Customer";
+      const v = document.createElement("span");
+      v.className = "v";
+      const n = Number(u.ordersCount || 0);
+      v.textContent = n + (n === 1 ? " order" : " orders");
+      row.appendChild(k);
+      row.appendChild(v);
+      box.appendChild(row);
+    });
+  }
+
   async function loadAll() {
     setLoading(true);
     const now = new Date();
@@ -587,7 +639,10 @@ document.addEventListener("DOMContentLoaded", () => {
       timed("/api/admin/contacts"),
       timed("/api/admin/audit"),
     ]);
-    const authFail = settled.find((r) => r.status === "rejected" && r.reason && r.reason.status === 401);
+    // Only our own admin endpoints (indices 4+) signal a wrong admin
+    // password. An upstream 401 (balance/analytics/purchases/operations)
+    // is a partial failure, not a logout reason.
+    const authFail = settled.slice(4).find((r) => r.status === "rejected" && r.reason && r.reason.status === 401);
     if (authFail) throw authFail.reason;
     const failures = settled.filter((r) => r.status === "rejected").length;
     if (failures === settled.length) {
@@ -632,6 +687,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderQuickStats(orders.items || [], users.items || []);
     renderOverviewExtras(orders.items || []);
+    renderTopCustomers(users.items || []);
     const lr = document.getElementById("admin-last-refresh");
     if (lr) lr.textContent = "Last refreshed " + new Date().toLocaleTimeString();
     setLoading(false);
@@ -806,6 +862,22 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sel) sel.value = "paid";
       renderOrders(allOrders);
       document.getElementById("admin-orders-section")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  const custSearch = document.getElementById("customers-search");
+  if (custSearch) {
+    custSearch.addEventListener("input", () => {
+      customerSearch = custSearch.value;
+      renderUsers(allUsers);
+    });
+  }
+
+  const auditSearchInput = document.getElementById("audit-search");
+  if (auditSearchInput) {
+    auditSearchInput.addEventListener("input", () => {
+      auditSearch = auditSearchInput.value;
+      renderAudit(allAudit);
     });
   }
 
