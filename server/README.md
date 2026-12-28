@@ -7,7 +7,7 @@ This folder holds a small Python server (standard library only, nothing to insta
 1. Create or log in to your ProxyUniverse account and open the panel.
 2. Go to Panel, then Partner, and copy your API token.
 3. Top up your main balance with any payment method, then move the amount to the partner balance. Purchases are paid from the partner balance.
-4. Optional but recommended: message the manager on Telegram at https://t.me/ProxyUniverse to agree your reseller discount. Your personal discount grows with volume.
+4. Optional: ask the provider manager about volume discounts (contact details are in your provider cabinet).
 5. Open the API docs at https://api.proxyuniverse.org/docs and confirm two things:
    - the exact catalog endpoint path (currently assumed `PU_CATALOG_PATH=/v1/catalog` in `.env`)
    - the exact balance endpoint path (currently assumed `PU_BALANCE_PATH=/v1/balance`)

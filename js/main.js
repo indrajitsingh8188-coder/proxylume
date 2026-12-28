@@ -275,6 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const q = item.querySelector(".faq-q");
     const a = item.querySelector(".faq-a");
     if (!q || !a) return;
+    q.setAttribute("aria-expanded", item.classList.contains("open") ? "true" : "false");
 
     q.addEventListener("click", () => {
       const isOpen = item.classList.contains("open");
@@ -282,9 +283,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (openItem !== item) {
           openItem.classList.remove("open");
           openItem.querySelector(".faq-a").style.maxHeight = "0px";
+          openItem.querySelector(".faq-q")?.setAttribute("aria-expanded", "false");
         }
       });
       item.classList.toggle("open", !isOpen);
+      q.setAttribute("aria-expanded", String(!isOpen));
       a.style.maxHeight = isOpen ? "0px" : a.scrollHeight + "px";
     });
   });
