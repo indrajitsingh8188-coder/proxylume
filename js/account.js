@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const btn = pwForm.querySelector("button[type='submit']");
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "Updating…";
+      btn.textContent = "Updatingâ€¦";
       try {
         const resp = await fetch(`${window.PP_API_BASE || ""}/api/auth/change-password`, {
           method: "POST",
@@ -175,6 +175,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         const messageTd = document.createElement("td");
         messageTd.textContent = msg.message || "-";
         messageTd.className = "admin-key";
+        if (Array.isArray(msg.replies) && msg.replies.length) {
+          const lastReply = msg.replies[msg.replies.length - 1];
+          const rep = document.createElement("div");
+          rep.style.marginTop = "6px";
+          rep.style.color = "var(--teal-dark)";
+          rep.style.fontWeight = "700";
+          rep.textContent = "ProxyLume reply: " + (lastReply.text || "");
+          messageTd.appendChild(rep);
+        }
         tr.appendChild(dateTd);
         tr.appendChild(interestTd);
         tr.appendChild(messageTd);

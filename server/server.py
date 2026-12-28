@@ -969,6 +969,37 @@ class Handler(BaseHTTPRequestHandler):
         items = sorted(load_contacts(), key=lambda c: c.get("receivedAt") or "", reverse=True)
         return self.send_json(200, {"items": items[:100], "count": len(items)})
 
+    def admin_contact_reply(self):
+        if not self.admin_required():
+            return
+        if not self.same_origin_ok():
+            return self.send_json(403, {"error": "Cross-origin requests are not allowed"})
+        try:
+            payload = self.read_json_body()
+        except (ValueError, UnicodeDecodeError):
+            return self.send_json(400, {"error": "Invalid JSON body"})
+        email = str(payload.get("email") or "").strip().lower()
+        received_at = str(payload.get("receivedAt") or "").strip()
+        reply = str(payload.get("reply") or "").strip()[:2000]
+        if not email or not received_at or not reply:
+            return self.send_json(400, {"error": "email, receivedAt and reply are required"})
+        with _orders_lock:
+            contacts = load_contacts()
+            target = None
+            for c in contacts:
+                if (c.get("email") or "").lower() == email and c.get("receivedAt") == received_at:
+                    target = c
+                    break
+            if not target:
+                return self.send_json(404, {"error": "Message not found"})
+            target.setdefault("replies", []).append({
+                "text": reply,
+                "at": datetime.now(timezone.utc).isoformat(),
+            })
+            save_contacts(contacts)
+        audit_log("contact.reply", email)
+        return self.send_json(200, {"ok": True})
+
     def order_cancel(self, order_id):
         if not self.admin_required():
             return
@@ -1434,6 +1465,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.auth_change_password()
         if path == "/api/admin/announcement":
             return self.admin_announcement_save()
+        if path == "/api/admin/contact-reply":
+            return self.admin_contact_reply()
         if path.startswith("/api/orders/") and path.endswith("/refund"):
             return self.order_refund(unquote(path.split("/")[3]))
         if path == "/api/contact":

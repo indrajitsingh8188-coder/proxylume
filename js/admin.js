@@ -437,7 +437,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!contactsBody) return;
     contactsBody.innerHTML = "";
     if (!items.length) {
-      emptyRow(contactsBody, 5, "No contact messages yet.");
+      emptyRow(contactsBody, 6, "No contact messages yet.");
       return;
     }
     items.forEach((msg) => {
@@ -446,8 +446,86 @@ document.addEventListener("DOMContentLoaded", () => {
       tr.appendChild(makeCell(msg.name || "-", "strong"));
       tr.appendChild(makeCell(msg.email || "-", "admin-key"));
       tr.appendChild(makeCell(msg.interest || "-"));
-      tr.appendChild(makeCell(msg.message || "-", "admin-key"));
+      const msgTd = makeCell(msg.message || "-", "admin-key");
+      if (Array.isArray(msg.replies) && msg.replies.length) {
+        const last = msg.replies[msg.replies.length - 1];
+        const rep = document.createElement("div");
+        rep.style.marginTop = "6px";
+        rep.style.color = "var(--teal-dark)";
+        rep.style.fontWeight = "700";
+        rep.textContent = "Your reply: " + (last.text || "");
+        msgTd.appendChild(rep);
+      }
+      tr.appendChild(msgTd);
+
+      const actionTd = document.createElement("td");
+      const replyBtn = document.createElement("button");
+      replyBtn.type = "button";
+      replyBtn.className = "btn btn-primary btn-sm";
+      replyBtn.textContent = "Reply";
+      const mailLink = document.createElement("a");
+      mailLink.className = "btn btn-ghost btn-sm";
+      mailLink.style.marginLeft = "8px";
+      mailLink.textContent = "Email";
+      mailLink.href = "mailto:" + (msg.email || "")
+        + "?subject=" + encodeURIComponent("Re: your ProxyLume message")
+        + "&body=" + encodeURIComponent("Hi " + (msg.name || "") + ",\n\nThank you for contacting ProxyLume.\n\n");
+      actionTd.appendChild(replyBtn);
+      actionTd.appendChild(mailLink);
+      tr.appendChild(actionTd);
       contactsBody.appendChild(tr);
+
+      const detailTr = document.createElement("tr");
+      detailTr.className = "order-detail-row";
+      detailTr.hidden = true;
+      const detailTd = document.createElement("td");
+      detailTd.colSpan = 6;
+      const ta = document.createElement("textarea");
+      ta.rows = 3;
+      ta.placeholder = "Type your reply... customer will see it in Account > My messages";
+      ta.setAttribute("aria-label", "Reply text");
+      ta.style.cssText = "width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;font-family:var(--font-body);font-size:16px;background:var(--white);color:var(--ink);";
+      const sendBtn = document.createElement("button");
+      sendBtn.type = "button";
+      sendBtn.className = "btn btn-primary btn-sm";
+      sendBtn.style.marginTop = "8px";
+      sendBtn.textContent = "Send reply";
+      sendBtn.addEventListener("click", async () => {
+        const reply = ta.value.trim();
+        if (!reply) { ta.focus(); return; }
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending…";
+        try {
+          const resp = await fetch(`${API_BASE}/api/admin/contact-reply`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Admin-Password": sessionStorage.getItem(STORAGE_KEY) || "",
+            },
+            body: JSON.stringify({ email: msg.email, receivedAt: msg.receivedAt, reply }),
+          });
+          if (!resp.ok) throw new Error("failed");
+          toast("Reply sent ✓ Customer will see it in their account.", "ok");
+          await loadAll();
+        } catch (err) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Failed, retry";
+          toast("Reply nahi gaya. Dobara try karo.", "err");
+        }
+      });
+      detailTd.appendChild(ta);
+      detailTd.appendChild(document.createElement("br"));
+      detailTd.appendChild(sendBtn);
+      detailTr.appendChild(detailTd);
+      contactsBody.appendChild(detailTr);
+
+      replyBtn.addEventListener("click", () => {
+        detailTr.hidden = !detailTr.hidden;
+        if (!detailTr.hidden) {
+          detailTr.classList.add("open");
+          ta.focus();
+        }
+      });
     });
   }
 
