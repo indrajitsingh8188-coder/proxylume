@@ -15,3 +15,13 @@ server/*.tmp
 .DS_Store
 
 .vercel
+
+# Extra secret guards (any location)
+.env
+.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+*secret*.json

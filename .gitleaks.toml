@@ -1,0 +1,11 @@
+title = "ProxyLume secret scanning"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Empty env placeholders and this config file contain no real secrets"
+paths = [
+    "server/.env.example",
+    ".gitleaks.toml",
+]
