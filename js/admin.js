@@ -488,6 +488,82 @@ document.addEventListener("DOMContentLoaded", () => {
     set("qs-customers", String((usersItems || []).length));
   }
 
+  function renderOverviewExtras(ordersItems) {
+    const chart = document.getElementById("revenue-chart");
+    const topBox = document.getElementById("top-products");
+    if (!chart && !topBox) return;
+    const paidDone = (o) => o.status === "paid" || o.status === "fulfilled";
+
+    if (chart) {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push({ date: d, label: d.toLocaleDateString(undefined, { weekday: "narrow" }), total: 0 });
+      }
+      ordersItems.filter(paidDone).forEach((o) => {
+        if (!o.createdAt) return;
+        const hit = days.find((x) => x.date.toDateString() === new Date(o.createdAt).toDateString());
+        if (hit) hit.total += Number(o.usdAmount || 0);
+      });
+      const max = Math.max(...days.map((d) => d.total), 1);
+      chart.innerHTML = "";
+      days.forEach((d) => {
+        const col = document.createElement("div");
+        col.className = "chart-col";
+        const amt = document.createElement("span");
+        amt.className = "chart-count";
+        amt.textContent = "$" + d.total.toFixed(2);
+        const bar = document.createElement("div");
+        bar.className = "chart-bar";
+        bar.style.height = Math.max(4, Math.round((d.total / max) * 100)) + "%";
+        bar.title = d.date.toDateString() + ": $" + d.total.toFixed(2);
+        const lbl = document.createElement("span");
+        lbl.className = "chart-lbl";
+        lbl.textContent = d.label;
+        col.appendChild(amt);
+        col.appendChild(bar);
+        col.appendChild(lbl);
+        chart.appendChild(col);
+      });
+    }
+
+    if (topBox) {
+      const agg = new Map();
+      ordersItems.forEach((o) => {
+        const key = o.purpose || "Order";
+        const cur = agg.get(key) || { count: 0, revenue: 0 };
+        cur.count++;
+        if (paidDone(o)) cur.revenue += Number(o.usdAmount || 0);
+        agg.set(key, cur);
+      });
+      const top = [...agg.entries()]
+        .sort((a, b) => b[1].count - a[1].count || b[1].revenue - a[1].revenue)
+        .slice(0, 5);
+      topBox.innerHTML = "";
+      if (!top.length) {
+        const p = document.createElement("p");
+        p.style.color = "var(--muted)";
+        p.textContent = "No orders yet.";
+        topBox.appendChild(p);
+      } else {
+        top.forEach(([name, v]) => {
+          const row = document.createElement("div");
+          row.className = "order-invoice-line";
+          const k = document.createElement("span");
+          k.className = "k";
+          k.textContent = name;
+          const val = document.createElement("span");
+          val.className = "v";
+          val.textContent = v.count + (v.count === 1 ? " order · " : " orders · ") + money(v.revenue);
+          row.appendChild(k);
+          row.appendChild(val);
+          topBox.appendChild(row);
+        });
+      }
+    }
+  }
+
   async function loadAll() {
     setLoading(true);
     const now = new Date();
@@ -555,6 +631,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderQuickStats(orders.items || [], users.items || []);
+    renderOverviewExtras(orders.items || []);
     const lr = document.getElementById("admin-last-refresh");
     if (lr) lr.textContent = "Last refreshed " + new Date().toLocaleTimeString();
     setLoading(false);

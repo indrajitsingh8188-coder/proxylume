@@ -32,7 +32,7 @@
     <section id="admin-gate" style="max-width: 520px; margin: 30px auto;">
       <div class="card" style="padding: 36px; box-shadow: 6px 6px 0 var(--ink);">
         <span class="section-tag">Owner only</span>
-        <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">Reseller dashboard</h1>
+        <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">Owner dashboard</h1>
         <p style="color: var(--muted); margin-bottom: 22px;">Partner balance, API purchases with activation keys, purse operations and 30 day analytics. The password is the `ADMIN_PASSWORD` value from `server/.env`.</p>
         <form class="contact-form" id="admin-form">
           <div class="form-group">
@@ -49,7 +49,7 @@
     <section id="admin-dashboard" hidden>
       <div class="admin-page-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom: 26px;">
         <div>
-          <h1 style="font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">Reseller overview</h1>
+          <h1 style="font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">Overview</h1>
           <p style="color: var(--muted);">Deliver keys and manage orders here.</p>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -79,6 +79,17 @@
       <div id="needs-delivery-banner" class="needs-delivery-banner" hidden>
         <span id="needs-delivery-text">Orders waiting for keys</span>
         <button type="button" class="btn btn-primary btn-sm" id="needs-delivery-btn">Review now</button>
+      </div>
+
+      <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
+        <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">Revenue — last 7 days</h2>
+        <div id="revenue-chart" class="chart-bars"></div>
+        <p style="color: var(--muted); font-size: 0.85rem; margin-top: 10px;">Paid + fulfilled orders, USD per day.</p>
+      </div>
+
+      <div class="card" style="padding: 24px 28px; margin-bottom: 26px;">
+        <h2 style="font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">Top products</h2>
+        <div id="top-products"></div>
       </div>
 
       <div class="crypto-msg err" id="low-balance-warning" style="margin-bottom: 26px;"></div>
