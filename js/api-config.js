@@ -10,7 +10,7 @@
    ALLOWED_ORIGINS environment variable.
    ============================================================ */
 
-window.PP_API_BASE = "";
+window.PP_API_BASE = "https://proxylume.onrender.com";
 
 // Centralized site settings. Change them here only.
 window.PP_MARKUP = 1.15; // selling price = wholesale cost x markup
