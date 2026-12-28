@@ -778,7 +778,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!initialScrollDone) {
       initialScrollDone = true;
       requestAnimationFrame(() => {
-        let el = document.querySelector("#admin-dashboard > .admin-subnav")?.nextElementSibling;
+        let el = document.querySelector("#admin-dashboard .admin-content > *");
         while (el && (el.offsetParent === null || el.getBoundingClientRect().height === 0)) {
           el = el.nextElementSibling;
         }

@@ -2609,3 +2609,30 @@ img { max-width: 100%; height: auto; }
   .dark-section td, .dark-section th { padding: 12px 10px; }
   .dark-section .table-wrap { overflow-x: visible; }
 }
+
+/* ---------- Professional polish pass ---------- */
+/* Softer paper texture */
+body { background-image: radial-gradient(#F2E8D3 1px, transparent 1px); background-size: 26px 26px; }
+
+/* Three-up stats grid */
+.stats-grid-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 620px) { .stats-grid-3 { grid-template-columns: 1fr; } }
+
+/* Hero proof row: checkmark chip instead of star rating */
+.hero-proof .stars { color: var(--teal-dark); letter-spacing: 0; font-weight: 700; }
+
+/* Cleaner section rhythm */
+.section-head { margin-bottom: 46px; }
+.section { padding: 78px 0; }
+@media (max-width: 960px) { .section { padding: 60px 0; } }
+@media (max-width: 620px) { .section { padding: 44px 0; } }
+
+/* Dark price section: deeper navy for a more premium feel */
+.dark-section { background: #14233C; }
+:root[data-theme="dark"] .dark-section { background: #0F1B2E; }
+
+/* Provider cards: slightly tighter, consistent hover lift */
+.provider-card:hover { transform: translateY(-4px); }
+
+/* Stickers: keep two, align them cleanly */
+.sticker { font-size: 0.85rem; }
