@@ -2592,3 +2592,20 @@ main:has(#admin-dashboard) { padding-top: 24px !important; }
 /* Admin menu: hide scrollbar on horizontal mobile menu */
 .admin-menu { scrollbar-width: none; }
 .admin-menu::-webkit-scrollbar { display: none; }
+
+/* ---------- Full responsive pass ---------- */
+img { max-width: 100%; height: auto; }
+
+@media (max-width: 960px) {
+  .section { padding: 64px 0; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .btn, .btn-sm, .filter-tab, .pack-btn { min-height: 44px; }
+}
+
+@media (max-width: 620px) {
+  .section { padding: 48px 0; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .dark-section table { min-width: 0; }
+  .dark-section td, .dark-section th { padding: 12px 10px; }
+  .dark-section .table-wrap { overflow-x: visible; }
+}
